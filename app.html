@@ -1,0 +1,1445 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booth Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e7ebe4; --surface:#ffffff; --surface2:#f2f4ef; --ink:#17201b; --muted:#56635b; --line:#cdd5ca;
+  --board:#163a2b; --boardInk:#f3f0e2; --boardMuted:#93b3a1; --amber:#f0b429; --red:#e0483a;
+  --fieldBg:#dfe5dc; --grass:#4c8a43; --grass2:#5a9a4f; --clay:#c68a5a; --chalk:#fbfaf4;
+  --hit:#245c2a; --hitBg:#dfeedb; --hitLine:#a9cfa2;
+  --out:#8c2c1f; --outBg:#f5e1dc; --outLine:#e3b2a8;
+  --run:#1f4466; --runBg:#dfe7f0; --runLine:#a9bfd6;
+  --pBg:#ecefe8; --pLine:#c6cec2;
+  --focus:#1a63d6;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1411; --surface:#17201b; --surface2:#1d2822; --ink:#e6ece6; --muted:#9aa89f; --line:#2c3a32;
+    --board:#0d2a1e; --fieldBg:#131b16; --grass:#3f7638; --grass2:#4a8543; --clay:#a8734b;
+    --hit:#9ad693; --hitBg:#1b3220; --hitLine:#2f5a34;
+    --out:#f3a08f; --outBg:#38201b; --outLine:#603229;
+    --run:#a6c8ec; --runBg:#192a3b; --runLine:#2d4762;
+    --pBg:#212b25; --pLine:#35443b; --focus:#7fb0ff; --tabOn:#2e6a4c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1411; --surface:#17201b; --surface2:#1d2822; --ink:#e6ece6; --muted:#9aa89f; --line:#2c3a32;
+  --board:#0d2a1e; --fieldBg:#131b16; --grass:#3f7638; --grass2:#4a8543; --clay:#a8734b;
+  --hit:#9ad693; --hitBg:#1b3220; --hitLine:#2f5a34;
+  --out:#f3a08f; --outBg:#38201b; --outLine:#603229;
+  --run:#a6c8ec; --runBg:#192a3b; --runLine:#2d4762;
+  --pBg:#212b25; --pLine:#35443b; --focus:#7fb0ff; --tabOn:#2e6a4c;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;padding:12px 16px 40px}
+
+/* Header */
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:.01em;line-height:1;display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:26px}
+.tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;padding:7px 18px;border-radius:7px;font-weight:600;cursor:pointer;color:var(--muted)}
+@media (max-width:600px){.tabs{width:100%;max-width:100%}.tabs button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:14px}}
+.tabs button[aria-current="true"]{background:var(--tabOn,var(--board));color:var(--boardInk)}
+.spacer{flex:1}
+.ghostbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500}
+
+/* Scoreboard */
+.board{background:var(--board);color:var(--boardInk);border-radius:12px;padding:10px 14px 12px;overflow-x:auto;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06)}
+.board table{border-collapse:separate;border-spacing:4px 3px;font-family:var(--display);font-variant-numeric:tabular-nums;min-width:100%}
+.board th,.board td{text-align:center;font-weight:600}
+.board thead th{color:var(--boardMuted);font-size:15px;font-weight:600;padding:0 4px}
+.board td{background:rgba(0,0,0,.28);font-size:26px;min-width:34px;height:40px;border-radius:4px;padding:0 4px}
+.board td.cur{color:var(--amber);box-shadow:inset 0 0 0 2px var(--amber)}
+.board td.tot{background:rgba(0,0,0,.45);min-width:44px}
+.board th.tm{text-align:left;font-size:24px;white-space:nowrap;padding-right:12px;min-width:120px}
+.board tr.up th.tm::after{content:"";display:inline-block;width:0;height:0;margin-left:8px;border:6px solid transparent;border-left-color:var(--amber);vertical-align:middle}
+.sw{display:inline-block;width:10px;height:22px;border-radius:2px;margin-right:8px;vertical-align:-3px}
+.finalbar{margin-top:8px;font-family:var(--display);font-size:22px;color:var(--amber);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+
+/* Game layout */
+.game{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:14px;margin-top:14px}
+@media (max-width:900px){.game{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.field-wrap{position:relative;background:var(--fieldBg);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.field-wrap svg{display:block;width:100%;height:auto;max-height:72vh}
+.fnum{font:700 15px var(--display);fill:#fff;text-anchor:middle;pointer-events:none}
+.flab{font:600 14px var(--display);fill:#fff;text-anchor:middle;paint-order:stroke;stroke:rgba(10,20,14,.72);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.rlab{font:700 16px var(--display);fill:#fff;paint-order:stroke;stroke:rgba(10,20,14,.82);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.runner,.basehit{cursor:pointer}
+.runner:hover circle.rc{stroke:var(--amber)}
+.basehit:hover rect{stroke:var(--amber);stroke-width:3}
+.fieldtag{position:absolute;left:12px;top:10px;font:600 15px var(--display);color:#fff;background:rgba(10,30,20,.55);padding:3px 10px;border-radius:6px}
+.fieldhint{position:absolute;right:12px;top:10px;font-size:13px;color:#fff;background:rgba(10,30,20,.45);padding:3px 9px;border-radius:6px}
+
+.menu{position:absolute;z-index:20;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:8px;min-width:210px;max-width:280px;max-height:60%;overflow:auto}
+.menu h4{margin:2px 6px 6px;font:700 18px var(--display)}
+.menu .sub{margin:8px 6px 4px;font-size:13px;color:var(--muted)}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:7px;cursor:pointer;font-weight:500}
+.menu button:hover:not(:disabled){background:var(--surface2)}
+.menu button:disabled{opacity:.4;cursor:not-allowed}
+.menu button.warn{color:var(--out)}
+
+.overlay{position:absolute;inset:0;z-index:15;background:rgba(8,18,12,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.sumcard{background:var(--board);color:var(--boardInk);border-radius:14px;padding:18px 22px;width:min(440px,100%);box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.sumcard h3{margin:0 0 12px;font:700 26px var(--display)}
+.sumgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-family:var(--display)}
+.sumgrid div{background:rgba(0,0,0,.3);border-radius:8px;padding:6px 0}
+.sumgrid b{display:block;font-size:40px;line-height:1.05;color:var(--amber)}
+.sumgrid span{font-size:15px;color:var(--boardMuted)}
+.dueup{margin:14px 0 14px;font-size:15px}
+.dueup ol{margin:4px 0 0;padding-left:22px}
+.sumcard button{width:100%;padding:11px;border:0;border-radius:8px;background:var(--amber);color:#1b1b12;font-weight:700;cursor:pointer;font-size:17px}
+
+/* Side */
+.side{display:flex;flex-direction:column;gap:12px}
+.status{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.inn{font:700 30px var(--display);line-height:1}
+.lights{display:flex;gap:14px;font:600 18px var(--display);align-items:center}
+.lights .grp{display:flex;align-items:center;gap:5px}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--pLine);background:transparent}
+.dot.b.on{background:#2f9e44;border-color:#2f9e44}
+.dot.s.on,.dot.o.on{background:var(--red);border-color:var(--red)}
+.ab{border-left:6px solid var(--tc,#888);padding:6px 0 6px 12px}
+.lbl{font-size:13px;color:var(--muted);font-weight:600}
+.ab .nm{font:700 30px/1.05 var(--display)}
+.ab .ln{font-size:15px;color:var(--muted);margin-top:2px}
+.pos{display:inline-block;font:600 15px var(--display);border:1px solid var(--line);border-radius:5px;padding:0 6px;vertical-align:4px;margin-left:4px;color:var(--muted)}
+.next{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.next .nm{font:600 20px/1.1 var(--display)}
+.next .ln{font-size:13px;color:var(--muted)}
+.ordnav{display:flex;gap:8px;margin-top:10px}
+.ordnav button{flex:1;border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:6px;cursor:pointer;font-size:14px}
+.pitchrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pitchrow .nm{font:600 20px var(--display)}
+.pc{font:700 28px var(--display);font-variant-numeric:tabular-nums}
+.pc small{font:500 14px var(--body);color:var(--muted);margin-left:4px}
+.lh h3{margin:0 0 6px;font:700 18px var(--display)}
+.lh .sumgrid div{background:var(--surface2)}
+.lh .sumgrid b{color:var(--ink);font-size:30px}
+.lh .sumgrid span{color:var(--muted)}
+.lh details{margin-top:8px;font-size:14px}
+.lh table{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.lh td,.lh th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:center}
+.lh td:first-child,.lh th:first-child{text-align:left}
+.muted{color:var(--muted)}
+
+/* Controls */
+.controls{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+@media (max-width:900px){.controls{grid-template-columns:1fr}.undo{flex-direction:row;align-items:center}.controls .undo button{min-height:40px}.undo small{text-align:left}}
+.undo{display:flex;flex-direction:column;gap:4px}
+.undo button{min-width:96px;flex:none;min-height:56px;border:2px solid var(--ink);background:var(--surface);border-radius:9px;font:700 18px/1.1 var(--display);cursor:pointer;padding:6px 10px}
+.undo button:disabled{opacity:.4;cursor:not-allowed}
+.undo small{font-size:11px;color:var(--muted);text-align:center}
+.groups{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start}
+.grp{flex:1 1 auto}
+.grp.g-pitch{--c:1}.grp.g-reach{--c:4}.grp.g-out{--c:3}.grp.g-run{--c:2}
+@media (max-width:1300px){.grp.g-run{--c:5}.grp.g-run .btns{max-width:560px}}
+@media (max-width:560px){.fieldhint{display:none}}
+@media (max-width:900px){.grp.g-pitch{--c:3}.grp.g-reach{--c:5}.grp.g-out{--c:4}.grp.g-run{--c:3}}
+@media (max-width:560px){.grp{flex-basis:100%}.grp.g-reach,.grp.g-out,.grp.g-run{--c:3}}
+.grp h3{margin:0 0 3px;font:600 13px var(--body);color:var(--muted)}
+.btns{display:grid;grid-template-columns:repeat(var(--c,3),auto);gap:4px}
+.pb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:34px;border-radius:7px;border:1px solid var(--pLine);background:var(--pBg);cursor:pointer;font:600 15px/1.05 var(--display);padding:4px 16px 4px 7px;position:relative;text-align:left}
+.pb:active{transform:translateY(1px)}
+.pb kbd{position:absolute;right:5px;top:3px;font:600 10px var(--body);opacity:.55}
+.pb.hit{background:var(--hitBg);border-color:var(--hitLine);color:var(--hit)}
+.pb.out{background:var(--outBg);border-color:var(--outLine);color:var(--out)}
+.pb.run{background:var(--runBg);border-color:var(--runLine);color:var(--run)}
+.pb:disabled{opacity:.45;cursor:not-allowed}
+
+.logp{margin-top:14px}
+.logp h3{margin:0 0 8px;font:700 18px var(--display)}
+.log{max-height:280px;overflow:auto;margin:0;padding:0;list-style:none}
+.log li{padding:6px 2px;border-bottom:1px solid var(--line);display:flex;gap:10px;font-size:15px}
+.log li .tag{font:600 14px var(--display);color:var(--muted);min-width:34px}
+.log li.sum{font-weight:600;background:var(--surface2)}
+.gamemenu{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gamemenu button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer}
+.danger{color:var(--out)}
+
+/* Setup */
+.setup h2{margin:0 0 10px;font:700 24px var(--display)}
+.setup h3{margin:16px 0 8px;font:700 19px var(--display)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+.row label{display:flex;flex-direction:column;font-size:13px;font-weight:600;color:var(--muted);gap:3px}
+input[type=text],input[type=number],select,textarea{background:var(--surface2);border:1px solid var(--line);border-radius:7px;padding:7px 9px;min-height:38px}
+input[type=color]{width:52px;height:38px;border:1px solid var(--line);border-radius:7px;background:var(--surface2);padding:2px}
+textarea{width:100%;min-height:96px;resize:vertical}
+.btn{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:38px}
+.btn.primary{background:var(--board);color:var(--boardInk);border-color:var(--board)}
+.btn.ghost{background:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:980px){.teams{grid-template-columns:1fr}}
+.team{border-top:6px solid var(--tc)}
+.lrow,.rrow{display:grid;gap:6px;align-items:center;margin-bottom:6px}
+.lrow{grid-template-columns:28px minmax(0,1fr) 78px auto 34px 34px 34px}
+.rrow{grid-template-columns:56px minmax(0,1fr) 74px auto 34px}
+.lrow .ord{font:700 20px var(--display);text-align:center}
+.icon{border:1px solid var(--line);background:var(--surface2);border-radius:7px;height:36px;cursor:pointer;padding:0}
+.chk{display:flex;align-items:center;gap:4px;font-size:14px}
+.warn{background:var(--outBg);color:var(--out);border-radius:8px;padding:8px 10px;font-size:14px;margin:8px 0}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+.empty{text-align:center;padding:40px 20px;margin-top:14px}
+@media (max-width:560px){
+  .lrow{grid-template-columns:24px minmax(0,1fr) 70px 34px 34px 34px}
+  .lrow .chk{grid-column:2/3}
+  .rrow{grid-template-columns:48px minmax(0,1fr) 34px}
+  .rrow select,.rrow .addl{grid-column:2/3}
+}
+
+/* Teams library */
+.ttabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin:0 0 14px;scrollbar-width:thin}
+.ttab{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 14px;cursor:pointer;font:600 18px var(--display);white-space:nowrap;color:var(--ink)}
+.ttab .sw{height:18px;width:8px;margin:0}
+.ttab[aria-current="true"]{background:var(--board);color:var(--boardInk);border-color:var(--board)}
+.ttab.add{border-style:dashed;color:var(--muted)}
+.ttab .cnt{font:500 13px var(--body);opacity:.7}
+.libteam{max-width:820px}
+.qrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto minmax(0,1fr) auto 34px 34px 34px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.qrow .at{font:600 16px var(--display);color:var(--muted);text-align:center}
+.qrow .ready{font-size:13px;color:var(--muted);grid-column:1/-1}
+.qrow .ready.bad{color:var(--out)}
+@media (max-width:760px){.qrow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.qrow input{grid-column:1/-1}.qrow .btn{grid-column:1/-1}}
+.nextup{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:12px}
+.nextup b{font:700 20px var(--display)}
+
+/* Scripts */
+.spanel .shd{display:flex;align-items:center;gap:8px}
+.spanel .shd b{font:700 22px var(--display);display:block;line-height:1.1}
+.spanel .icon{width:36px;font-size:20px}
+.sbody{max-height:50vh;overflow:auto;margin-top:10px;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+.sread{border-left:5px solid var(--amber);padding:8px 10px;background:var(--surface2);border-radius:0 8px 8px 0;cursor:pointer}
+.sread.done{opacity:.45;border-left-color:var(--line)}
+.gfx{font:600 16px var(--display);background:var(--board);color:var(--amber);display:inline-block;padding:2px 9px;border-radius:5px;margin-bottom:5px}
+.gfx span{color:var(--boardMuted);margin-right:5px}
+.stt{font:700 16px var(--display);color:var(--muted);margin-bottom:2px}
+.stx{font-size:17px;line-height:1.5;white-space:pre-wrap}
+.autol{margin:4px 0 0;padding-left:20px;font-size:17px;line-height:1.5}
+.slist{display:flex;flex-direction:column;gap:8px;min-height:48px;padding:6px;border:2px dashed var(--line);border-radius:10px}
+.slist.over{border-color:var(--amber);background:var(--surface2)}
+.sitem{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.sitem.auto{border-left:5px solid var(--board)}
+.sihead{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sihead .ttl{flex:1;min-width:140px;font:700 18px var(--display)}
+.sihead input.ttl{font:600 17px var(--display)}
+.sitem label{font-size:13px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:3px}
+.sitem textarea{min-height:72px}
+.sitem .mv{max-width:170px}
+.autoprev{background:var(--surface2);border-radius:8px;padding:6px 10px;font-size:14px;color:var(--muted)}
+.autoprev ol,.autoprev ul{margin:2px 0;padding-left:20px}
+.dh{cursor:grab;touch-action:none;user-select:none;font-size:20px;line-height:1;padding:6px 6px;color:var(--muted);border-radius:6px}
+.dh:hover{background:var(--surface2);color:var(--ink)}
+.dragging{opacity:.3}
+.dropline{height:4px;background:var(--amber);border-radius:2px;flex:none}
+.dragghost{position:fixed;z-index:60;pointer-events:none;background:var(--board);color:var(--boardInk);padding:8px 14px;border-radius:8px;font:700 18px var(--display);box-shadow:0 10px 24px rgba(0,0,0,.35);max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hgrid h3{margin:0 0 6px;font:700 20px var(--display)}
+.hgrid h3 small{font:500 14px var(--body);color:var(--muted);margin-left:6px}
+@media (max-width:820px){.hgrid{grid-template-columns:1fr}}
+.crow{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:center;margin-bottom:6px}
+.tokens code{background:var(--surface2);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:13px}
+body.dragmode{user-select:none;cursor:grabbing}
+
+.breakbox{background:var(--board);color:var(--boardInk);border-radius:10px;padding:10px 12px;margin-top:10px}
+.breakbox .bt{font:600 15px var(--display);color:var(--boardMuted);margin-bottom:6px}
+.breakbox .sumgrid b{font-size:32px}
+.breakbox .sumgrid div{padding:4px 0}
+.breakbox .say{margin-top:8px;font-size:16px;line-height:1.4}
+/* Lineups card */
+.lcards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.lcards{grid-template-columns:1fr}}
+.lcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lcard header{background:var(--tc);color:#fff;padding:12px 18px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lcard header h2{margin:0;font:700 30px/1.05 var(--display)}
+.lcard header span{font:600 16px var(--display);opacity:.85}
+.lcard .lsec{padding:6px 18px 12px}
+.lcard h3{margin:12px 0 4px;font:600 14px var(--body);color:var(--muted)}
+.ltab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ltab td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:baseline}
+.ltab tr:last-child td{border-bottom:0}
+.ltab .o{width:28px;font:700 20px var(--display);color:var(--muted)}
+.ltab .n{width:46px;font:700 22px var(--display);text-align:right;padding-right:12px}
+.ltab .nm{font:600 22px/1.15 var(--display)}
+.ltab .ps{width:52px;text-align:right;font:600 18px var(--display);color:var(--muted)}
+.ltab.res .n{font-size:19px}.ltab.res .nm{font-size:19px;font-weight:500}.ltab.res .ps{font-size:16px}
+.ltab .ro{text-align:right;font:500 15px var(--body);color:var(--muted);white-space:nowrap;padding-left:10px}
+.lumps .lsec{padding:12px 18px 14px}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 18px}
+.ugrid>div{border-left:3px solid var(--line);padding-left:10px}
+.ur{font:500 14px var(--body);color:var(--muted)}
+.un{font:600 22px/1.15 var(--display)}
+.ltab .tag{font:500 13px var(--body);color:var(--muted);margin-left:6px}
+.ltab tr.sep td{border-top:2px solid var(--line)}
+@media print{header.top,.noprint{display:none!important}body{background:#fff}.lcard{break-inside:avoid;border-color:#999}.lcard header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--board);color:var(--boardInk);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:50;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion: reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+const POS_FIELD=['P','C','1B','2B','3B','SS','LF','CF','RF','SF'];
+const POS_ALL=[...POS_FIELD,'DH','EH','DP'];
+const POS_XY={P:[300,368],C:[300,512],'1B':[438,326],'2B':[362,256],SS:[238,256],'3B':[162,326],LF:[136,180],CF:[300,126],RF:[464,180],SF:[300,196]};
+const LABEL_ABOVE={'1B':1,'3B':1};
+const BASE_XY=[[400,370],[300,270],[200,370]];
+const BASE_NAME=['first','second','third'];
+const LS_KEY='boothbook.game.v1', LIB_KEY='boothbook.teams.v1', Q_KEY='boothbook.queue.v1';
+const SCRIPT_KEY='boothbook.script.v1';
+const POS_NAME={P:'pitcher',C:'catcher','1B':'first base','2B':'second base','3B':'third base',SS:'shortstop',LF:'left field',CF:'center field',RF:'right field',SF:'short field',DH:'designated hitter',EH:'extra hitter',DP:'designated player'};
+const ORDW=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth'];
+const AUTO_TYPES={lineup0:'Visitors starting lineup',lineup1:'Home starting lineup',staff0:'Visitors coaching staff',staff1:'Home coaching staff',umps:'Umpires'};
+const SWATCHES=['#1d4f91','#a3281c','#1f7a3a','#6b2d8f','#c26a00','#0f6e7a','#8a1c4a','#3b3b3b','#b8860b','#2c5f2d'];
+const CODE_TXT={'1B':'1B','2B':'2B','3B':'3B','HR':'HR','BB':'BB','HBP':'HBP','E':'ROE','FC':'FC','K':'K','KR':'K','GO':'GO','FO':'FO','LO':'LO','PO':'PO','SF':'SF','SAC':'SAC','DP':'GIDP'};
+const NO_AB=['BB','HBP','SF','SAC'];
+const HITS=['1B','2B','3B','HR'];
+
+/* ---------- license ---------- */
+const PUBLIC_JWK={"kty":"EC","crv":"P-256","x":"avdx56UFoFqBWDkRh4Cmzr4vkLdoV1FEb20ydcsoiVw","y":"i3GItfIKY0yW-LzUKOk9SNs-xIhmFvyyhVusI11IoqM"}; /* Paste the contents of keys/public.jwk here. While this is null, license checks are off and everything is unlocked. Do not distribute a copy with it empty. */
+const REVOKE_URL='https://coachj2k.github.io/booth-book-licenses/revoked.json'; /* Public URL of revoked.json, e.g. https://USER.github.io/booth-book-licenses/revoked.json */
+const GRACE_MS=7*24*3600*1000;
+const FREE_TEAMS=1, FREE_MATCHUPS=1;
+const LIC_KEY='boothbook.license.v1';
+const LIC_PREFIX='BB1.';
+let LIC={key:'',data:null,checkedAt:0,revoked:[]};
+const b64uBytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
+function loadLic(){try{const v=JSON.parse(localStorage.getItem(LIC_KEY)||'null'); if(v&&v.key) LIC=v;}catch(e){}}
+function saveLic(){try{localStorage.setItem(LIC_KEY,JSON.stringify(LIC));}catch(e){}}
+async function verifyKey(str){
+  if(!PUBLIC_JWK) throw new Error('This copy of Booth Book has no license check set up yet.');
+  const key=String(str||'').trim();
+  if(!key.startsWith(LIC_PREFIX)) throw new Error('That does not look like a Booth Book key.');
+  const parts=key.slice(LIC_PREFIX.length).split('.');
+  if(parts.length!==2) throw new Error('That key is incomplete.');
+  const pub=await crypto.subtle.importKey('jwk',PUBLIC_JWK,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,b64uBytes(parts[1]),new TextEncoder().encode(parts[0]));
+  if(!ok) throw new Error('That key is not valid.');
+  return JSON.parse(new TextDecoder().decode(b64uBytes(parts[0])));
+}
+async function fetchRevoked(){
+  if(!REVOKE_URL) throw new Error('The license list is not set up yet.');
+  const r=await fetch(REVOKE_URL+'?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok) throw new Error('Could not reach the license list.');
+  const j=await r.json();
+  if(!Array.isArray(j.revoked)) throw new Error('The license list looks wrong.');
+  return j.revoked;
+}
+async function activateKey(str){
+  const d=await verifyKey(str);
+  const revoked=await fetchRevoked();
+  if(revoked.includes(d.id)) throw new Error('That key has been revoked.');
+  if(d.exp&&Date.now()>d.exp*1000) throw new Error('That key has expired.');
+  LIC={key:String(str).trim(),data:d,checkedAt:Date.now(),revoked}; saveLic(); return d;
+}
+async function refreshLic(manual){
+  if(!LIC.data) return;
+  try{LIC.revoked=await fetchRevoked(); LIC.checkedAt=Date.now(); saveLic(); if(!manual) render();}
+  catch(e){if(manual) throw e;}
+}
+function licStatus(){
+  if(!PUBLIC_JWK) return {state:'off'};
+  if(!LIC.data) return {state:'none'};
+  const d=LIC.data, now=Date.now();
+  if(d.exp&&now>d.exp*1000) return {state:'expired',d};
+  if((LIC.revoked||[]).includes(d.id)) return {state:'revoked',d};
+  if(now-LIC.checkedAt>GRACE_MS) return {state:'stale',d};
+  return {state:d.type==='trial'?'trial':'full',d};
+}
+function isPaid(){const s=licStatus().state; return s==='off'||s==='full'||s==='trial';}
+function licBadge(){
+  const s=licStatus();
+  if(s.state==='off') return 'Checks off';
+  if(s.state==='full') return 'Full version';
+  if(s.state==='trial'){const n=Math.max(0,Math.ceil((s.d.exp*1000-Date.now())/86400000)); return 'Trial: '+n+' day'+(n===1?'':'s')+' left';}
+  if(s.state==='stale') return 'Confirm license';
+  return 'Free version';
+}
+
+let S=null, HIST=[];
+const BULK={};
+let LIB=[], Q=[], TEAMTAB='next', SCRIPT=null, SPEEK=null, DRAG=null;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORD=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+
+function newTeam(name,short,color){return {name,short,color,roster:[],lineup:[]};}
+function newGame(){return {started:false,final:false,inning:1,half:0,outs:0,balls:0,strikes:0,bases:[null,null,null],batIdx:[0,0],runs:[[],[]],hits:[0,0],errors:[0,0],lob:[0,0],cur:{r:0,h:0,e:0,scorers:[]},halves:[],log:[],stats:{},pitches:{},lastHalf:null,showSummary:false};}
+function defaultState(){return {settings:{sport:'baseball',innings:9},teams:[newTeam('Visitors','VIS','#1d4f91'),newTeam('Home','HOME','#a3281c')],g:newGame(),view:'setup'};}
+
+function load(){
+  try{const raw=localStorage.getItem(LS_KEY); if(raw){const d=JSON.parse(raw); if(d&&d.S){S=d.S; HIST=Array.isArray(d.H)?d.H:[];}}}catch(e){}
+  if(!S) S=defaultState();
+  LIB=readLS(LIB_KEY); Q=readLS(Q_KEY);
+  try{SCRIPT=JSON.parse(localStorage.getItem(SCRIPT_KEY)||'null');}catch(e){SCRIPT=null;}
+  if(!SCRIPT||!SCRIPT.lists){SCRIPT=defaultScript(); saveScript();}
+  if(!Array.isArray(S.umps)) S.umps=[{id:uid(),name:'',role:'Home plate'},{id:uid(),name:'',role:'First base'}];
+  if(S.view==='teams'&&S.teamTab) TEAMTAB=S.teamTab;
+}
+function save(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify({S,H:HIST.slice(-60)}));}catch(e){
+    try{localStorage.setItem(LS_KEY,JSON.stringify({S,H:HIST.slice(-15)}));}catch(e2){}
+  }
+}
+function readLS(k){try{const v=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(v)?v:[];}catch(e){return [];}}
+function lib(){return LIB;}
+function setLib(a){LIB=a; try{localStorage.setItem(LIB_KEY,JSON.stringify(a));return true;}catch(e){return false;}}
+function setQ(){try{localStorage.setItem(Q_KEY,JSON.stringify(Q));}catch(e){}}
+/* A team key is '0' or '1' for the teams in the current game, or 'L:<id>' for a team in the Teams library. */
+function TK(k){k=String(k); if(k.startsWith('L:')) return LIB.find(x=>x.id===k.slice(2))||null; return S.teams[+k];}
+const isLib=k=>String(k).startsWith('L:');
+function commit(k){ if(isLib(k)) setLib(LIB); save(); }
+function cloneTeam(rec){const map={}; const roster=(rec.roster||[]).map(p=>{const id=uid(); map[p.id]=id; return {...p,id};});
+  return {name:rec.name,short:rec.short||'',color:rec.color||'#1d4f91',roster,lineup:(rec.lineup||[]).map(e=>({...e,pid:map[e.pid]||''})),staff:(rec.staff||[]).map(c=>({...c,id:uid()}))};}
+function teamReady(rec){ if(!rec) return 'Team was deleted'; const b=(rec.lineup||[]).filter(e=>e.bat&&e.pid).length; return b?'':'No batting order yet'; }
+
+/* ---------- lookups ---------- */
+const T=i=>S.teams[i];
+const bt=()=>S.g.half, ft=()=>1-S.g.half;
+function pl(pid){for(const t of S.teams){const p=t.roster.find(x=>x.id===pid); if(p) return p;} return null;}
+function shortName(n){const parts=String(n).trim().split(/\s+/); while(parts.length>2&&/^(jr|sr|ii|iii|iv|v)\.?$/i.test(parts[parts.length-1])) parts.pop(); return parts.length>1?parts[parts.length-1]:String(n).trim();}
+function label(pid,short){const p=pl(pid); if(!p) return 'Unknown player'; const nm=short?shortName(p.name):p.name; return (p.num!==''&&p.num!=null?'#'+p.num+' ':'')+nm;}
+function batters(t){return T(t).lineup.filter(e=>e.bat&&e.pid);}
+function batterAt(t,off){const b=batters(t); if(!b.length) return null; const n=b.length; return b[(((S.g.batIdx[t]+(off||0))%n)+n)%n];}
+function fielder(t,pos){return T(t).lineup.find(e=>e.pos===pos&&e.pid);}
+function total(t){return S.g.runs[t].reduce((a,b)=>a+(b||0),0);}
+function st(pid){return S.g.stats[pid]||(S.g.stats[pid]={pa:[],r:0,rbi:0,sb:0});}
+function statLine(pid){
+  const s=S.g.stats[pid]; if(!s||(!s.pa.length&&!s.r&&!s.sb)) return 'First time up today';
+  const ab=s.pa.filter(c=>!NO_AB.includes(c)).length, h=s.pa.filter(c=>HITS.includes(c)).length;
+  let t=`${h}-for-${ab}`; if(s.pa.length) t+=': '+s.pa.map(c=>CODE_TXT[c]||c).join(', ');
+  const extra=[]; if(s.rbi) extra.push(s.rbi+' RBI'); if(s.r) extra.push(s.r+' R'); if(s.sb) extra.push(s.sb+' SB');
+  if(extra.length) t+=' ('+extra.join(', ')+')'; return t;
+}
+function halfLabel(h,i){return (h===0?'Top of the ':'Bottom of the ')+ORD(i);}
+
+/* ---------- game engine ---------- */
+function act(fn){
+  closeMenu();
+  HIST.push(JSON.stringify({g:S.g,L:[S.teams[0].lineup,S.teams[1].lineup]})); if(HIST.length>400) HIST.shift();
+  fn(); pruneCR(); checkWalkoff(); save(); render();
+}
+function undo(){
+  closeMenu();
+  if(!HIST.length){toast('Nothing left to undo.');return;}
+  const snap=JSON.parse(HIST.pop());
+  if(snap&&snap.g){S.g=snap.g; if(Array.isArray(snap.L)){S.teams[0].lineup=snap.L[0]; S.teams[1].lineup=snap.L[1];}} else S.g=snap;
+  save(); render(); toast('Last play undone.');
+}
+function log(text,kind){S.g.log.push({inning:S.g.inning,half:S.g.half,text,kind:kind||''});}
+function ensureCell(){const g=S.g,a=g.runs[g.half]; while(a.length<g.inning) a.push(null); if(a[g.inning-1]==null) a[g.inning-1]=0;}
+function scoreRuns(pids,rbiPid){
+  const g=S.g;
+  pids.forEach(pid=>{ensureCell(); g.runs[g.half][g.inning-1]++; g.cur.r++; st(pid).r++; if(rbiPid) st(rbiPid).rbi++; g.cur.scorers.push({pid,rbi:rbiPid||null});});
+}
+function unscore(pid){
+  const g=S.g, i=g.cur.scorers.map(s=>s.pid).lastIndexOf(pid); if(i<0) return;
+  const s=g.cur.scorers.splice(i,1)[0];
+  g.runs[g.half][g.inning-1]=Math.max(0,(g.runs[g.half][g.inning-1]||0)-1); g.cur.r=Math.max(0,g.cur.r-1);
+  st(pid).r=Math.max(0,st(pid).r-1); if(s.rbi) st(s.rbi).rbi=Math.max(0,st(s.rbi).rbi-1);
+}
+function moveAll(n){const g=S.g,scored=[],nb=[null,null,null]; for(let i=2;i>=0;i--){const p=g.bases[i]; if(!p) continue; const t=i+n; if(t>=3) scored.push(p); else nb[t]=p;} g.bases=nb; return scored;}
+function forceAdvance(){const g=S.g,b=g.bases,scored=[]; if(b[0]){ if(b[1]){ if(b[2]) scored.push(b[2]); b[2]=b[1]; } b[1]=b[0]; b[0]=null; } return scored;}
+function addPitch(){const p=fielder(ft(),'P'); if(p) S.g.pitches[p.pid]=(S.g.pitches[p.pid]||0)+1;}
+function scoredText(sc){return sc.length?'. '+sc.map(p=>label(p,true)+(crFor(p)?' (courtesy runner for '+label(crFor(p),true)+')':'')).join(', ')+(sc.length>1?' score':' scores'):'';}
+
+function guard(){
+  if(!S.g.started){toast('Set up both lineups, then start the game.');return false;}
+  if(S.g.final){toast('The game is final. Use Undo to keep scoring.');return false;}
+  if(!batterAt(bt())){toast(T(bt()).name+' has no batting order yet. Add one in Setup.');return false;}
+  return true;
+}
+function pitch(kind){
+  if(!guard()) return;
+  act(()=>{const g=S.g; addPitch();
+    if(kind==='ball'){g.balls++; if(g.balls>=4) applyResult('BB',false);}
+    else if(kind==='strike'){g.strikes++; if(g.strikes>=3) applyResult('K',false);}
+    else if(g.strikes<2) g.strikes++;
+  });
+}
+function result(code){ if(!guard()) return; act(()=>applyResult(code,true)); }
+
+function applyResult(code,withPitch){
+  const g=S.g, b=batterAt(bt()); if(!b) return;
+  if(withPitch) addPitch();
+  const bp=b.pid, nm=label(bp,true); let sc=[], txt='';
+  switch(code){
+    case '1B': case '2B': case '3B': case 'HR': {
+      const n={'1B':1,'2B':2,'3B':3,'HR':4}[code];
+      sc=moveAll(n); if(n<4) g.bases[n-1]=bp; else sc.push(bp);
+      g.hits[bt()]++; g.cur.h++; scoreRuns(sc,bp);
+      txt=nm+' '+{'1B':'singles','2B':'doubles','3B':'triples','HR':'homers'}[code]; break;}
+    case 'BB': case 'HBP':
+      sc=forceAdvance(); g.bases[0]=bp; scoreRuns(sc,bp);
+      txt=nm+(code==='BB'?' walks':' is hit by a pitch'); break;
+    case 'E':
+      sc=moveAll(1); g.bases[0]=bp; g.errors[ft()]++; g.cur.e++; scoreRuns(sc,null);
+      txt=nm+' reaches on an error'; break;
+    case 'KR':
+      sc=forceAdvance(); g.bases[0]=bp; scoreRuns(sc,null);
+      txt=nm+' strikes out but reaches on a dropped third strike'; break;
+    case 'FC': {
+      g.outs++; let outPid=null;
+      if(g.bases[0]){
+        outPid=g.bases[0];
+        if(g.outs>=3){g.bases[0]=null;}
+        else {sc=forceAdvance(); g.bases[1]=null; g.bases[0]=bp; scoreRuns(sc,bp);}
+      } else {
+        const lead=[2,1].find(i=>g.bases[i]);
+        if(lead!=null){outPid=g.bases[lead]; g.bases[lead]=null;}
+        if(g.outs<3) g.bases[0]=bp;
+      }
+      txt=nm+" reaches on a fielder's choice"+(outPid?', '+label(outPid,true)+' out':''); break;}
+    case 'K': g.outs++; txt=nm+' strikes out'; break;
+    case 'GO': g.outs++; txt=nm+' grounds out'; break;
+    case 'FO': g.outs++; txt=nm+' flies out'; break;
+    case 'LO': g.outs++; txt=nm+' lines out'; break;
+    case 'PO': g.outs++; txt=nm+' pops out'; break;
+    case 'SF':
+      g.outs++; if(g.outs<3&&g.bases[2]){sc=[g.bases[2]]; g.bases[2]=null; scoreRuns(sc,bp);}
+      txt=nm+' hits a sacrifice fly'; break;
+    case 'SAC':
+      g.outs++; if(g.outs<3){sc=moveAll(1); scoreRuns(sc,bp);}
+      txt=nm+' lays down a sacrifice bunt'; break;
+    case 'DP': {
+      const ri=g.bases[0]?0:[2,1].find(i=>g.bases[i]);
+      if(ri!=null){const rp=g.bases[ri]; g.bases[ri]=null; g.outs+=2; txt=nm+' grounds into a double play, '+label(rp,true)+' also out';}
+      else {g.outs++; txt=nm+' grounds out (no runner for a double play)';}
+      break;}
+  }
+  st(bp).pa.push(code);
+  g.batIdx[bt()]++; g.balls=0; g.strikes=0;
+  log(txt+scoredText(code==='HR'?sc.filter(p=>p!==bp):sc)+(code==='HR'&&sc.length>1?'. '+(sc.length===4?'Grand slam, ':'')+sc.length+' runs in':''));
+  if(g.outs>=3) endHalf();
+}
+
+function endHalf(){
+  const g=S.g, t=g.half; ensureCell();
+  const lob=g.bases.filter(Boolean).length; g.lob[t]+=lob;
+  const sum={inning:g.inning,half:g.half,team:t,r:g.cur.r,h:g.cur.h,e:g.cur.e,lob};
+  g.halves.push(sum); g.lastHalf=sum;
+  log(`End of the ${halfLabel(g.half,g.inning).toLowerCase()}: ${sum.r} R, ${sum.h} H, ${sum.e} E, ${sum.lob} LOB`,'sum');
+  g.bases=[null,null,null]; g.outs=0; g.balls=0; g.strikes=0; g.cur={r:0,h:0,e:0,scorers:[]};
+  const N=S.settings.innings, a=total(0), h=total(1);
+  if(g.half===0&&g.inning>=N&&h>a) g.final=true;
+  else if(g.half===1&&g.inning>=N&&a!==h) g.final=true;
+  if(g.final){log(`Final: ${T(0).short} ${a}, ${T(1).short} ${h}`,'sum');}
+  else { if(g.half===0) g.half=1; else {g.half=0; g.inning++;} ensureCell(); }
+  g.showSummary=true;
+}
+function checkWalkoff(){
+  const g=S.g; if(g.final||!g.started) return;
+  if(g.half===1&&g.inning>=S.settings.innings&&total(1)>total(0)){
+    g.final=true; ensureCell();
+    const sum={inning:g.inning,half:1,team:1,r:g.cur.r,h:g.cur.h,e:g.cur.e,lob:g.bases.filter(Boolean).length};
+    g.lob[1]+=sum.lob; g.halves.push(sum); g.lastHalf=sum;
+    log(`Walk-off. Final: ${T(0).short} ${total(0)}, ${T(1).short} ${total(1)}`,'sum'); g.showSummary=true;
+  }
+}
+function allAdvance(kind){
+  if(!guard()) return;
+  if(!S.g.bases.some(Boolean)){toast('No runners on base to move.');return;}
+  const names={WP:'Wild pitch',PB:'Passed ball',BK:'Balk'};
+  act(()=>{const sc=moveAll(1); scoreRuns(sc,null); log(names[kind]+', runners move up'+scoredText(sc));});
+}
+function runnerAction(base,op){
+  act(()=>{
+    const g=S.g, pid=g.bases[base]; if(!pid) return; const nm=label(pid,true);
+    if(op==='adv'||op==='sb'){
+      if(base===2){g.bases[2]=null; if(op==='sb') st(pid).sb++; scoreRuns([pid],null); log(nm+(op==='sb'?' steals home':' scores'));}
+      else if(!g.bases[base+1]){g.bases[base+1]=pid; g.bases[base]=null; if(op==='sb') st(pid).sb++; log(nm+(op==='sb'?' steals ':' moves up to ')+BASE_NAME[base+1]);}
+    } else if(op==='eadv'){
+      if(base<2&&g.bases[base+1]) return;
+      const cr=crFor(pid); const nm2=nm+(cr?' (courtesy runner for '+label(cr,true)+')':'');
+      g.errors[ft()]++; g.cur.e++;
+      if(base===2){g.bases[2]=null; scoreRuns([pid],null); log(nm2+' scores on an error by '+T(ft()).name);}
+      else {g.bases[base+1]=pid; g.bases[base]=null; log(nm2+' advances to '+BASE_NAME[base+1]+' on an error by '+T(ft()).name);}
+    } else if(op==='escore'){
+      const cr=crFor(pid); const nm2=nm+(cr?' (courtesy runner for '+label(cr,true)+')':'');
+      g.errors[ft()]++; g.cur.e++; g.bases[base]=null; scoreRuns([pid],null); log(nm2+' scores from '+BASE_NAME[base]+' on an error by '+T(ft()).name);
+    } else if(op==='back'){
+      if(base>0&&!g.bases[base-1]){g.bases[base-1]=pid; g.bases[base]=null; log(nm+' sent back to '+BASE_NAME[base-1]);}
+    } else if(op==='score'){
+      g.bases[base]=null; scoreRuns([pid],null); log(nm+' scores');
+    } else if(op==='out'){
+      g.bases[base]=null; g.outs++; log(nm+' is out on the bases'); if(g.outs>=3) endHalf();
+    } else if(op==='remove'){
+      g.bases[base]=null; log(nm+' taken off '+BASE_NAME[base]);
+    }
+  });
+}
+function placeRunner(base,pid,back){
+  act(()=>{const g=S.g; [0,1,2].forEach(i=>{if(g.bases[i]===pid) g.bases[i]=null;});
+    if(back){unscore(pid); g.bases[base]=pid; log(label(pid,true)+' did not score, placed back on '+BASE_NAME[base]+'. Run removed');}
+    else {g.bases[base]=pid; log(label(pid,true)+' placed on '+BASE_NAME[base]);}
+  });
+}
+
+/* ---------- courtesy and pinch runners ---------- */
+function crMap(){return S.g.cr||(S.g.cr={});}
+function pruneCR(){const m=S.g.cr; if(!m) return; Object.keys(m).forEach(pid=>{if(!S.g.bases.includes(pid)) delete m[pid];});}
+function crFor(pid){return S.g.cr&&S.g.cr[pid]||null;}
+function benchFor(t){
+  const inL=new Set(T(t).lineup.map(e=>e.pid)), onB=new Set(S.g.bases.filter(Boolean));
+  return T(t).roster.filter(p=>!inL.has(p.id)&&!onB.has(p.id));
+}
+function lineupOthers(t,exclude){
+  const onB=new Set(S.g.bases.filter(Boolean));
+  return T(t).lineup.filter(e=>e.pid&&!onB.has(e.pid)&&e.pid!==exclude).map(e=>pl(e.pid)).filter(Boolean);
+}
+function courtesyRun(base,newPid){
+  act(()=>{const g=S.g, cur=g.bases[base]; if(!cur) return;
+    const orig=crFor(cur)||cur; const m=crMap(); delete m[cur];
+    g.bases[base]=newPid; if(newPid!==orig) m[newPid]=orig;
+    log(newPid===orig?label(orig,true)+' back on '+BASE_NAME[base]+', courtesy runner removed':label(newPid,true)+' in as a courtesy runner for '+label(orig,true)+' on '+BASE_NAME[base]);
+  });
+}
+function pinchRun(base,newPid){
+  act(()=>{const g=S.g, cur=g.bases[base]; if(!cur) return;
+    const orig=crFor(cur)||cur, t=bt(), e=T(t).lineup.find(x=>x.pid===orig);
+    if(!e){toast('That runner is not in the '+T(t).name+' lineup.'); return;}
+    e.pid=newPid; e.prev=(e.prev||[]).concat(orig);
+    delete crMap()[cur]; g.bases[base]=newPid;
+    log(label(newPid,true)+' pinch runs for '+label(orig,true)+' on '+BASE_NAME[base]+(e.bat?' and takes the '+ORD(T(t).lineup.filter(x=>x.bat).indexOf(e)+1)+' spot in the order':''));
+  });
+}
+
+/* ---------- UI helpers ---------- */
+let toastTimer=null;
+function toast(msg){const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+function confirmClick(el,fn){
+  if(el.dataset.armed){fn();return;}
+  el.dataset.armed='1'; const old=el.textContent; el.textContent='Click again to confirm';
+  setTimeout(()=>{if(el.isConnected&&el.dataset.armed){el.textContent=old; delete el.dataset.armed;}},3000);
+}
+
+/* ---------- render ---------- */
+function render(){
+  const app=document.getElementById('app');
+  const sy=window.scrollY;
+  app.innerHTML=header()+(S.view==='game'?renderGame():S.view==='teams'?renderTeams():S.view==='script'?(isPaid()?renderScript():renderLockedScript()):S.view==='lineups'?renderLineups():S.view==='license'?renderLicense():renderSetup());
+  window.scrollTo(0,sy);
+}
+function header(){
+  return `<header class="top">
+    <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3 L23 13 L13 23 L3 13 Z" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="10" y="10" width="6" height="6" transform="rotate(45 13 13)" fill="currentColor"/></svg>Booth Book</div>
+    <nav class="tabs" aria-label="Views">
+      <button data-a="tab" data-v="setup" aria-current="${S.view==='setup'}">Setup</button>
+      <button data-a="tab" data-v="game" aria-current="${S.view==='game'}">Game</button>
+      <button data-a="tab" data-v="lineups" aria-current="${S.view==='lineups'}">Lineups</button>
+      <button data-a="tab" data-v="teams" aria-current="${S.view==='teams'}">Teams${Q.length?' ('+Q.length+' up next)':''}</button>
+      <button data-a="tab" data-v="script" aria-current="${S.view==='script'}">Script${isPaid()?'':' (full version)'}</button>
+    </nav>
+    <datalist id="dl-coach"><option>Head coach</option><option>Assistant coach</option><option>Pitching coach</option><option>Hitting coach</option><option>Bench coach</option><option>First base coach</option><option>Third base coach</option></datalist>
+    <datalist id="dl-ump"><option>Home plate</option><option>First base</option><option>Second base</option><option>Third base</option></datalist>
+    <span class="spacer"></span>
+    <button class="ghostbtn" data-a="tab" data-v="license">${esc(licBadge())}</button>
+  </header>`;
+}
+
+function scoreboard(){
+  const g=S.g, n=Math.max(S.settings.innings,g.inning);
+  let h=`<div class="board"><table><thead><tr><th class="tm"><span class="sr" style="position:absolute;left:-9999px">Team</span></th>`;
+  for(let i=1;i<=n;i++) h+=`<th scope="col">${i}</th>`;
+  h+=`<th>R</th><th>H</th><th>E</th><th>LOB</th></tr></thead><tbody>`;
+  for(const t of [0,1]){
+    h+=`<tr class="${!g.final&&g.started&&g.half===t?'up':''}"><th class="tm" scope="row"><span class="sw" style="background:${esc(T(t).color)}"></span>${esc(T(t).short||T(t).name)}</th>`;
+    for(let i=1;i<=n;i++){
+      const v=g.runs[t][i-1]; let txt=v==null?'':v;
+      if(v==null&&g.final&&t===1&&i<=g.inning) txt='X';
+      const cur=g.started&&!g.final&&i===g.inning&&t===g.half;
+      h+=`<td class="${cur?'cur':''}">${txt}</td>`;
+    }
+    h+=`<td class="tot">${total(t)}</td><td class="tot">${g.hits[t]}</td><td class="tot">${g.errors[t]}</td><td class="tot">${g.lob[t]}</td></tr>`;
+  }
+  h+='</tbody></table>';
+  if(g.final){
+    const a=total(0),hh=total(1), w=a>hh?0:(hh>a?1:-1);
+    const nx=Q[0];
+    h+=`<div class="finalbar">Final${w>=0?': '+esc(T(w).name)+' win '+Math.max(a,hh)+'-'+Math.min(a,hh):': tied '+a+'-'+hh}<button class="btn" data-a="undo">Undo last play</button>${nx?`<button class="btn primary" data-a="qload" data-id="${nx.id}">Load next game: ${esc(matchName(nx))}</button>`:''}</div>`;
+  }
+  return h+'</div>';
+}
+
+function fieldSVG(){
+  const g=S.g, f=ft(), b=bt(), fc=T(f).color, bc=T(b).color;
+  let s=`<svg viewBox="0 0 600 560" role="img" aria-label="Baseball diamond showing the defense and runners">`;
+  s+=`<path d="M300,470 L40,210 A368,368 0 0 1 560,210 Z" fill="var(--grass)"/>`;
+  s+=`<path d="M40,210 A368,368 0 0 1 560,210" fill="none" stroke="var(--clay)" stroke-width="14" opacity=".6"/>`;
+  s+=`<path d="M300,470 L172,342 A181,181 0 0 1 428,342 Z" fill="var(--clay)"/>`;
+  s+=`<polygon points="300,446 376,370 300,294 224,370" fill="var(--grass2)"/>`;
+  s+=`<circle cx="300" cy="470" r="28" fill="var(--clay)"/>`;
+  s+=`<circle cx="300" cy="368" r="16" fill="var(--clay)"/><rect x="292" y="365" width="16" height="4" fill="var(--chalk)"/>`;
+  s+=`<g stroke="var(--chalk)" stroke-width="2.5"><line x1="300" y1="470" x2="40" y2="210"/><line x1="300" y1="470" x2="560" y2="210"/></g>`;
+  s+=`<g stroke="var(--chalk)" stroke-width="1.5" opacity=".55"><line x1="400" y1="370" x2="300" y2="270"/><line x1="300" y1="270" x2="200" y2="370"/></g>`;
+  s+=`<path d="M292,466 L308,466 L308,474 L300,481 L292,474 Z" fill="var(--chalk)"/>`;
+  // defense
+  POS_FIELD.forEach(pos=>{
+    const e=fielder(f,pos); if(pos==='SF'&&!e) return;
+    const [x,y]=POS_XY[pos]; const ly=LABEL_ABOVE[pos]?-23:31;
+    if(e){const p=pl(e.pid);
+      s+=`<g transform="translate(${x},${y})"><circle r="15" fill="${esc(fc)}" stroke="#fff" stroke-width="2"/><text class="fnum" y="5">${esc(p&&p.num!==''?p.num:pos)}</text><text class="flab" y="${ly}">${pos} ${esc(p?shortName(p.name):'')}</text></g>`;
+    } else {
+      s+=`<g transform="translate(${x},${y})"><circle r="15" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><text class="fnum" y="5">${pos}</text><text class="flab" y="${ly}">Open</text></g>`;
+    }
+  });
+  // bases + runners
+  BASE_XY.forEach(([x,y],i)=>{
+    const pid=g.bases[i];
+    if(pid){
+      const p=pl(pid); const nm=esc(p?shortName(p.name):'Runner')+(crFor(pid)?' (CR)':'');
+      const lx=i===1?0:0, lyy=i===1?-27:38;
+      s+=`<g class="runner" data-a="runner" data-base="${i}" tabindex="0" role="button" aria-label="Runner on ${BASE_NAME[i]}: ${esc(label(pid))}. Open runner options">
+        <rect x="${x-9}" y="${y-9}" width="18" height="18" transform="rotate(45 ${x} ${y})" fill="var(--chalk)"/>
+        <circle class="rc" cx="${x}" cy="${y}" r="18" fill="${esc(bc)}" stroke="#fff" stroke-width="3"/>
+        <text class="fnum" x="${x}" y="${y+5}">${esc(p&&p.num!==''?p.num:'R')}</text>
+        <text class="rlab" x="${x+lx}" y="${y+lyy}" text-anchor="middle">${nm}</text></g>`;
+    } else {
+      s+=`<g class="basehit" data-a="base" data-base="${i}" tabindex="0" role="button" aria-label="${BASE_NAME[i]} base is empty. Place a runner">
+        <circle cx="${x}" cy="${y}" r="22" fill="transparent"/>
+        <rect x="${x-9}" y="${y-9}" width="18" height="18" transform="rotate(45 ${x} ${y})" fill="var(--chalk)" stroke="rgba(0,0,0,.25)" stroke-width="1"/></g>`;
+    }
+  });
+  const ab=batterAt(b);
+  if(ab&&!g.final){const p=pl(ab.pid);
+    s+=`<circle cx="268" cy="468" r="13" fill="${esc(bc)}" stroke="#fff" stroke-width="2.5"/><text class="fnum" x="268" y="473" style="font-size:13px">${esc(p&&p.num!==''?p.num:'AB')}</text>`;
+    s+=`<text class="rlab" x="250" y="474" text-anchor="end">${esc(p?shortName(p.name):'')}</text>`;
+  }
+  return s+'</svg>';
+}
+
+function summaryOverlay(){
+  const g=S.g, L=g.lastHalf; if(!g.showSummary||!L) return '';
+  let due='';
+  if(!g.final){const t=bt(); const list=[0,1,2].map(o=>batterAt(t,o)).filter(Boolean);
+    due=`<div class="dueup">Due up for ${esc(T(t).name)}, ${halfLabel(g.half,g.inning).toLowerCase()}:<ol>${list.map(e=>`<li>${esc(label(e.pid))} <span class="muted">${esc(e.pos)}</span></li>`).join('')}</ol></div>`;}
+  else {const a=total(0),h=total(1); due=`<div class="dueup">Final: ${esc(T(0).name)} ${a}, ${esc(T(1).name)} ${h}</div>`;}
+  return `<div class="overlay" data-a="dismiss"><div class="sumcard" role="dialog" aria-label="Half-inning summary">
+    <h3>${esc(T(L.team).name)}, end of the ${halfLabel(L.half,L.inning).toLowerCase()}</h3>
+    <div class="sumgrid"><div><b>${L.r}</b><span>Runs</span></div><div><b>${L.h}</b><span>Hits</span></div><div><b>${L.e}</b><span>Errors</span></div><div><b>${L.lob}</b><span>Left on base</span></div></div>
+    ${due}<button data-a="dismiss">Continue</button></div></div>`;
+}
+
+function renderGame(){
+  const g=S.g;
+  if(!g.started) return `<div class="panel empty"><h2 style="font:700 26px var(--display);margin:0 0 6px">No game in progress</h2><p class="muted">Add both rosters and lineups, then start the game. Your pregame script shows up here once the game is started.</p><button class="btn primary" data-a="tab" data-v="setup">Go to setup</button></div>`;
+  const b=bt(), f=ft(), ab=batterAt(b), od=batterAt(b,1), ih=batterAt(b,2);
+  const pe=fielder(f,'P');
+  const dots=(n,max,cls)=>Array.from({length:max},(_,i)=>`<span class="dot ${cls}${i<n?' on':''}"></span>`).join('');
+  const who=(e)=>e?`<div class="nm">${esc(label(e.pid))} <span class="pos">${esc(e.pos)}</span></div><div class="ln">${esc(statLine(e.pid))}</div>`:'<div class="nm muted">None</div>';
+  const L=g.lastHalf;
+  const halfRows=g.halves.map(h=>`<tr><td>${h.half===0?'Top':'Bot'} ${ORD(h.inning)} ${esc(T(h.team).short)}</td><td>${h.r}</td><td>${h.h}</td><td>${h.e}</td><td>${h.lob}</td></tr>`).join('');
+  const D=g.final?'disabled':'';
+  const B=(a,txt,cls,key,attr)=>`<button class="pb ${cls||''}" data-a="${a}" ${attr||''} ${D}>${txt}${key?`<kbd>${key}</kbd>`:''}</button>`;
+  const R=(c,txt,cls,key,full)=>B('res',txt,cls,key,`data-c="${c}"${full?` title="${full}" aria-label="${full}"`:''}`);
+  return `${scoreboard()}
+  <section class="controls">
+    <div class="undo"><button data-a="undo" ${HIST.length?'':'disabled'}>Undo last play</button><small>${HIST.length} step${HIST.length===1?'':'s'} saved. Shortcut Z</small></div>
+    <div class="groups">
+      <div class="grp g-pitch"><h3>Pitch</h3><div class="btns">${B('ball','Ball','','B')}${B('strike','Strike','','S')}${B('foul','Foul','','F')}</div></div>
+      <div class="grp g-reach"><h3>Batter reaches</h3><div class="btns">${R('1B','Single','hit','1')}${R('2B','Double','hit','2')}${R('3B','Triple','hit','3')}${R('HR','Home run','hit','4')}${R('BB','Walk','hit','W')}${R('HBP','HBP','hit','','Hit by pitch')}${R('E','Reached on E','hit','E','Reached on error')}${R('FC','FC','hit','',"Fielder's choice")}${R('KR','Dropped K','hit','','Dropped third strike, batter reaches')}</div></div>
+      <div class="grp g-out"><h3>Batter out</h3><div class="btns">${R('K','Strikeout','out','K')}${R('GO','Ground out','out','G')}${R('FO','Fly out','out','O')}${R('LO','Line out','out','L')}${R('PO','Pop out','out','P')}${R('SF','Sac fly','out')}${R('SAC','Sac bunt','out')}${R('DP','Double play','out','D')}</div></div>
+      <div class="grp g-run"><h3>Runners and defense</h3><div class="btns">${B('adv','Wild pitch','run','','data-k="WP"')}${B('adv','Passed ball','run','','data-k="PB"')}${B('adv','Balk','run','','data-k="BK"')}${B('err','Error only','run','','title="Charge an error with no at-bat result"')}${B('addout','Add out','run','','title="Record an out with no batter result"')}</div></div>
+    </div>
+  </section>
+  <div class="game">
+    <section class="field-wrap" id="field">
+      <div class="fieldtag">${esc(T(f).name)} in the field</div>
+      <div class="fieldhint">Tap a runner or base to adjust</div>
+      ${fieldSVG()}
+      ${summaryOverlay()}
+    </section>
+    <aside class="side">
+      <div class="panel">
+        <div class="status">
+          <div class="inn">${g.final?'Final':(g.half===0?'Top ':'Bottom ')+ORD(g.inning)}</div>
+          <div class="lights" aria-label="Count ${g.balls} balls, ${g.strikes} strikes, ${g.outs} outs">
+            <span class="grp">B ${dots(g.balls,3,'b')}</span><span class="grp">S ${dots(g.strikes,2,'s')}</span><span class="grp">O ${dots(g.outs,2,'o')}</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ab" style="--tc:${esc(T(b).color)}"><div class="lbl">At bat for ${esc(T(b).name)}</div>${who(ab)}</div>
+        <div class="next"><div><div class="lbl">On deck</div>${who(od)}</div><div><div class="lbl">In the hole</div>${who(ih)}</div></div>
+        <div class="ordnav"><button data-a="batprev" ${D}>Previous batter</button><button data-a="batnext" ${D}>Skip to next batter</button></div>
+      </div>
+      ${isPaid()?scriptPanel():''}
+      <div class="panel">
+        <div class="lbl">Pitching for ${esc(T(f).name)}</div>
+        <div class="pitchrow"><div class="nm">${pe?esc(label(pe.pid)):'No pitcher set'}</div><div class="pc">${pe?(g.pitches[pe.pid]||0):0}<small>pitches</small></div></div>
+      </div>
+      <div class="panel lh">
+        <h3>Last half-inning</h3>
+        ${L?`<div class="muted" style="font-size:14px;margin-bottom:6px">${esc(T(L.team).name)}, ${halfLabel(L.half,L.inning).toLowerCase()}</div>
+        <div class="sumgrid"><div><b>${L.r}</b><span>R</span></div><div><b>${L.h}</b><span>H</span></div><div><b>${L.e}</b><span>E</span></div><div><b>${L.lob}</b><span>LOB</span></div></div>`:'<p class="muted" style="margin:0">Totals appear here after the third out.</p>'}
+        <div class="muted" style="font-size:14px;margin-top:8px">This half so far: ${g.cur.r} R, ${g.cur.h} H, ${g.cur.e} E</div>
+        ${g.halves.length?`<details open><summary>Every half-inning</summary><table><thead><tr><th>Half</th><th>R</th><th>H</th><th>E</th><th>LOB</th></tr></thead><tbody>${halfRows}</tbody></table></details>`:''}
+      </div>
+    </aside>
+  </div>
+  <section class="panel logp">
+    <h3>Play by play</h3>
+    <ul class="log">${g.log.length?g.log.slice().reverse().map(l=>`<li class="${l.kind==='sum'?'sum':''}"><span class="tag">${l.half===0?'T':'B'}${l.inning}</span><span>${esc(l.text)}</span></li>`).join(''):'<li class="muted">Plays show up here as you score them.</li>'}</ul>
+    <div class="gamemenu">
+      <button data-a="tab" data-v="setup">Lineups and substitutions</button>
+      ${g.final?'':'<button data-a="endgame" class="danger">End game now</button>'}
+      <button data-a="newgame" class="danger">Start a new game</button>
+    </div>
+  </section>`;
+}
+
+/* ---------- license screen ---------- */
+function renderLicense(){
+  const s=licStatus(), d=s.d;
+  const msg={off:'License checks are off in this build, so everything is unlocked. Paste the public key into the app to turn them on.',none:'You are on the free version: one saved team, one game in Up next, and no Script tab.',trial:'Trial active. Every full feature is unlocked until the trial ends.',full:'Full version active. Thanks for buying Booth Book.',expired:'This key has expired. The free version is active again.',revoked:'This key was revoked. The free version is active again.',stale:'Connect to the internet to confirm this key. Full features stay locked until then.'}[s.state];
+  const when=d&&d.exp?' Expires '+new Date(d.exp*1000).toLocaleDateString()+'.':'';
+  return `<div class="setup"><section class="panel" style="max-width:640px">
+    <h2>License</h2>
+    <p>${esc(msg)}${esc(when)}</p>
+    ${d?`<p class="muted" style="font-size:14px">Key for ${esc(d.email)}. Key ID ${esc(d.id)}.</p>`:''}
+    ${s.state==='off'?'':`<div class="row"><label style="flex:1;min-width:240px">License key<input type="text" id="licinput" placeholder="BB1.…" autocomplete="off" spellcheck="false" style="width:100%"></label><button class="btn primary" data-a="activate">${d?'Replace key':'Activate'}</button></div>`}
+    ${s.state==='stale'?'<div class="row"><button class="btn" data-a="recheck">Check now</button></div>':''}
+    ${d?'<div class="row"><button class="btn ghost danger" data-a="deact">Remove key from this computer</button></div>':''}
+    <p class="hint">Full version: unlimited saved teams and games in Up next, the Script tab, and printable lineups.</p>
+  </section></div>`;
+}
+function renderLockedScript(){
+  return `<div class="setup"><section class="panel empty"><h2 style="font:700 26px var(--display);margin:0 0 6px">The Script tab is part of the full version</h2><p class="muted">Pregame, half-inning and postgame scripts with auto-filled lineups come with a license key.</p><button class="btn primary" data-a="tab" data-v="license">Enter a license key</button></section></div>`;
+}
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  const s=S.settings, started=S.g.started;
+  const nx=Q[0];
+  return `<div class="setup">
+  <section class="panel">
+    <h2>Game settings</h2>
+    <div class="row">
+      <label>Sport<select data-f="sport"><option value="baseball" ${s.sport==='baseball'?'selected':''}>Baseball</option><option value="softball" ${s.sport==='softball'?'selected':''}>Softball</option></select></label>
+      <label>Innings<input type="number" min="1" max="20" data-f="innings" value="${s.innings}" style="width:90px"></label>
+      <button class="btn" data-a="swap" ${started?'disabled':''}>Swap home and visitors</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" data-a="start">${started?'Back to the game':'Start game'}</button>
+      <button class="btn ghost danger" data-a="newgame">New game, keep teams</button>
+      <button class="btn ghost danger" data-a="wipe">Clear this game</button>
+    </div>
+    <p class="hint">${started?'The game is in progress. Lineup changes here apply to this game right away and the batting order keeps its place, so make substitutions here. To get teams ready for later games, use the Teams tab.':'Load the next matchup from the Teams tab, or set the two teams up below. Everything saves automatically in this browser.'}</p>
+  </section>
+  ${nx&&!(started&&!S.g.final)?`<div class="nextup"><span class="muted">Up next</span><b>${esc(matchName(nx))}</b><button class="btn primary" data-a="qload" data-id="${nx.id}">Load into this game</button><button class="btn ghost" data-a="tab" data-v="teams">See all</button></div>`:''}
+  <div class="teams">${teamCard('0')}${teamCard('1')}</div>
+  </div>`;
+}
+function teamWarnings(k){
+  const L=TK(k).lineup, w=[];
+  const used={}; L.forEach(e=>{if(e.pid){used[e.pid]=(used[e.pid]||0)+1;}});
+  if(Object.values(used).some(n=>n>1)) w.push('A player is listed in the lineup more than once.');
+  const fp={}; L.forEach(e=>{if(e.pid&&POS_FIELD.includes(e.pos)) fp[e.pos]=(fp[e.pos]||0)+1;});
+  const dup=Object.keys(fp).filter(k=>fp[k]>1); if(dup.length) w.push('Two players share '+dup.join(', ')+'.');
+  const miss=POS_FIELD.filter(p=>p!=='SF'&&!fp[p]); if(L.length&&miss.length) w.push('No one is playing '+miss.join(', ')+'.');
+  if(L.some(e=>!e.pid)) w.push('A lineup spot has no player chosen.');
+  return w;
+}
+function teamCard(k){
+  const tm=TK(k), saved=LIB, inLib=isLib(k), started=S.g.started&&!S.g.final;
+  const inLineup=new Set(tm.lineup.map(e=>e.pid));
+  let ord=0;
+  const opts=(sel)=>`<option value="">Choose player</option>`+tm.roster.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc((p.num!==''?'#'+p.num+' ':'')+p.name)}</option>`).join('');
+  const posOpts=(sel,blank)=>(blank?`<option value="">Pos</option>`:'')+POS_ALL.map(p=>`<option ${p===sel?'selected':''}>${p}</option>`).join('');
+  const lrows=tm.lineup.map((e,i)=>{if(e.bat) ord++; return `<div class="lrow">
+      <span class="ord">${e.bat?ord:'–'}</span>
+      <select data-f="lpid" data-t="${k}" data-i="${i}" aria-label="Lineup spot ${i+1} player">${opts(e.pid)}</select>
+      <select data-f="lpos" data-t="${k}" data-i="${i}" aria-label="Position">${posOpts(e.pos)}</select>
+      <label class="chk"><input type="checkbox" data-f="lbat" data-t="${k}" data-i="${i}" ${e.bat?'checked':''}>Bats</label>
+      <button class="icon" data-a="lup" data-t="${k}" data-i="${i}" aria-label="Move up">↑</button>
+      <button class="icon" data-a="ldown" data-t="${k}" data-i="${i}" aria-label="Move down">↓</button>
+      <button class="icon" data-a="ldel" data-t="${k}" data-i="${i}" aria-label="Remove from lineup">✕</button></div>`;}).join('');
+  const rrows=tm.roster.map(p=>`<div class="rrow">
+      <input type="text" data-f="rnum" data-t="${k}" data-id="${p.id}" value="${esc(p.num)}" aria-label="Number" inputmode="numeric">
+      <input type="text" data-f="rname" data-t="${k}" data-id="${p.id}" value="${esc(p.name)}" aria-label="Name">
+      <select data-f="rpos" data-t="${k}" data-id="${p.id}" aria-label="Usual position">${posOpts(p.pos||'',true)}</select>
+      <button class="btn addl" data-a="rtolineup" data-t="${k}" data-id="${p.id}" ${inLineup.has(p.id)?'disabled':''}>${inLineup.has(p.id)?'In lineup':'Add to lineup'}</button>
+      <button class="icon" data-a="rdel" data-t="${k}" data-id="${p.id}" aria-label="Delete player">✕</button></div>`).join('');
+  const warns=teamWarnings(k);
+  const libRow=inLib
+    ? `<div class="row">
+        <button class="btn" data-a="libuse" data-t="${k}" data-slot="0" ${started?'disabled':''}>Put in this game as Visitors</button>
+        <button class="btn" data-a="libuse" data-t="${k}" data-slot="1" ${started?'disabled':''}>Put in this game as Home</button>
+        <span class="spacer"></span>
+        <button class="btn ghost danger" data-a="libremove" data-t="${k}">Delete team</button>
+      </div>${started?'<p class="hint" style="margin-top:-4px">Edits here are for upcoming games. They don\'t change the game in progress.</p>':''}`
+    : `<div class="row">
+      <label style="flex:1;min-width:150px">Teams tab<select data-f="libsel" data-t="${k}"><option value="">${saved.length?'Choose a team':'No teams yet'}</option>${saved.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} (${x.roster.length})</option>`).join('')}</select></label>
+      <button class="btn" data-a="libload" data-t="${k}" ${saved.length?'':'disabled'}>Load</button>
+      <button class="btn" data-a="libsave" data-t="${k}">Save to Teams tab</button>
+    </div>`;
+  return `<section class="panel team${inLib?' libteam':''}" style="--tc:${esc(tm.color)}">
+    ${inLib?'':`<h2>${k==='0'?'Visitors':'Home'}</h2>`}
+    <div class="row">
+      <label style="flex:1;min-width:150px">Team name<input type="text" data-f="tname" data-t="${k}" value="${esc(tm.name)}"></label>
+      <label>Short name<input type="text" data-f="tshort" data-t="${k}" value="${esc(tm.short)}" maxlength="5" style="width:86px"></label>
+      <label>Color<input type="color" data-f="tcolor" data-t="${k}" value="${esc(tm.color)}"></label>
+    </div>
+    ${libRow}
+    <h3>Lineup</h3>
+    ${lrows||'<p class="hint">No lineup yet. Use "Add to lineup" on roster players, or build it from the positions in the roster.</p>'}
+    <div class="row" style="margin-top:8px"><button class="btn" data-a="addslot" data-t="${k}">Add lineup spot</button><button class="btn" data-a="buildlineup" data-t="${k}" ${tm.roster.some(p=>p.pos&&!inLineup.has(p.id))?'':'disabled'}>Build lineup from roster positions</button></div>
+    <p class="hint">Uncheck Bats for a fielder who doesn't hit (the pitcher with a DH, or a softball FLEX).</p>
+    ${warns.length?`<div class="warn">${warns.map(esc).join('<br>')}</div>`:''}
+    <h3>Coaching staff</h3>
+    <div data-dl="${k}" data-dg="staff${k}">${staffOf(tm).map(c=>`<div class="crow" data-di="${c.id}" data-dlabel="${esc(c.name||'Coach')}">
+      <span class="dh" title="Drag to reorder" aria-hidden="true">⠿</span>
+      <input type="text" data-f="cname" data-t="${k}" data-id="${c.id}" value="${esc(c.name)}" placeholder="Name" aria-label="Coach name">
+      <input type="text" data-f="crole" data-t="${k}" data-id="${c.id}" value="${esc(c.role)}" placeholder="Role" list="dl-coach" aria-label="Coaching role">
+      <button class="icon" data-a="cdel" data-t="${k}" data-id="${c.id}" aria-label="Remove coach">✕</button></div>`).join('')}</div>
+    <div class="row"><button class="btn" data-a="cadd" data-t="${k}">Add coach</button></div>
+    <h3>Roster (${tm.roster.length})</h3>
+    <textarea data-f="bulk" data-t="${k}" placeholder="Paste one player per line. Use a comma for Last, First:&#10;12 Jordan Smith SS&#10;7 Reyes, Alex CF&#10;22 Lee, Sam">${esc(BULK[k]||'')}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary" data-a="bulkadd" data-t="${k}">Add players</button></div>
+    ${rrows}
+  </section>`;
+}
+
+/* ---------- teams library + up next ---------- */
+function matchName(q){const v=LIB.find(x=>x.id===q.vis), h=LIB.find(x=>x.id===q.home);
+  return (q.label?q.label+': ':'')+(v?v.name:'Visitors TBD')+' at '+(h?h.name:'Home TBD');}
+function renderTeams(){
+  if(TEAMTAB!=='next'&&!LIB.some(x=>x.id===TEAMTAB)) TEAMTAB='next';
+  const tabs=`<nav class="ttabs" aria-label="Teams">
+    <button class="ttab" data-a="ttab" data-id="next" aria-current="${TEAMTAB==='next'}">Up next <span class="cnt">${Q.length}</span></button>
+    ${LIB.map(x=>`<button class="ttab" data-a="ttab" data-id="${esc(x.id)}" aria-current="${TEAMTAB===x.id}"><span class="sw" style="background:${esc(x.color)}"></span>${esc(x.name||'Unnamed team')} <span class="cnt">${x.roster.length}</span></button>`).join('')}
+    <button class="ttab add" data-a="libnew">+ New team</button>
+  </nav>`;
+  return `<div class="setup">${tabs}${TEAMTAB==='next'?renderQueue():teamCard('L:'+TEAMTAB)}</div>`;
+}
+function renderQueue(){
+  const live=S.g.started&&!S.g.final;
+  const teamOpts=sel=>`<option value="">Choose team</option>`+LIB.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+  const rows=Q.map((q,i)=>{
+    const issues=[];
+    const v=LIB.find(x=>x.id===q.vis), h=LIB.find(x=>x.id===q.home);
+    if(!q.vis) issues.push('Choose the visitors'); else { const r=teamReady(v); if(r) issues.push((v?v.name:'Visitors')+': '+r.toLowerCase()); }
+    if(!q.home) issues.push('Choose the home team'); else { const r=teamReady(h); if(r) issues.push((h?h.name:'Home')+': '+r.toLowerCase()); }
+    if(q.vis&&q.vis===q.home) issues.push('Visitors and home are the same team');
+    return `<div class="qrow">
+      <input type="text" data-f="qlabel" data-id="${q.id}" value="${esc(q.label)}" placeholder="Game ${i+1}, time or field" aria-label="Game label">
+      <select data-f="qvis" data-id="${q.id}" aria-label="Visitors">${teamOpts(q.vis)}</select>
+      <span class="at">at</span>
+      <select data-f="qhome" data-id="${q.id}" aria-label="Home">${teamOpts(q.home)}</select>
+      <button class="btn ${i===0?'primary':''}" data-a="qload" data-id="${q.id}" ${issues.length?'disabled':''}>Load into game</button>
+      <button class="icon" data-a="qup" data-id="${q.id}" aria-label="Move earlier">↑</button>
+      <button class="icon" data-a="qdown" data-id="${q.id}" aria-label="Move later">↓</button>
+      <button class="icon" data-a="qdel" data-id="${q.id}" aria-label="Remove matchup">✕</button>
+      <div class="ready ${issues.length?'bad':''}">${issues.length?esc(issues.join('. '))+'.':'Ready. Both lineups are set.'}</div>
+    </div>`;}).join('');
+  return `<section class="panel">
+    <h2>Up next</h2>
+    <p class="hint" style="margin:0 0 10px">Make a tab for each team with "+ New team", then line up the matchups here. Loading a matchup copies both teams into the game screen with a fresh scoreboard, so you can keep editing these teams any time${live?', including now while this game is going':''}.</p>
+    ${LIB.length?'':'<div class="warn">No teams yet. Use "+ New team" above to add your first one.</div>'}
+    ${rows||'<p class="muted">No games lined up yet.</p>'}
+    <div class="row" style="margin-top:12px"><button class="btn primary" data-a="qadd">Add a game</button></div>
+  </section>`;
+}
+function loadMatch(q){
+  const v=LIB.find(x=>x.id===q.vis), h=LIB.find(x=>x.id===q.home);
+  S.teams=[cloneTeam(v),cloneTeam(h)]; S.g=newGame(); HIST=[]; BULK['0']=BULK['1']='';
+  Q=Q.filter(x=>x.id!==q.id); setQ();
+  S.view='setup'; save(); render(); window.scrollTo(0,0);
+  toast(v.name+' at '+h.name+' is loaded. Check lineups, then start the game.');
+}
+/* One player per line. A comma in the name means "Last, First"; no comma means "First Last".
+   Jersey number can lead or trail; a position can trail. Examples:
+   12 Smith, Jordan SS  |  12 Jordan Smith SS  |  Smith, Jordan, 12, SS  |  Jordan Smith 12 */
+function parseLine(line){
+  let s=String(line).replace(/[\t|]+/g,' ').trim(); if(!s) return null;
+  let num='', pos='', m;
+  if((m=s.match(/^#?(\d{1,3})(?=[\s,]|$)[\s,]*/))){num=m[1]; s=s.slice(m[0].length);}
+  for(let pass=0;pass<2;pass++){
+    m=s.match(/[\s,]+([A-Za-z0-9]{1,2})[\s,]*$/);
+    if(!pos&&m&&POS_ALL.includes(m[1].toUpperCase())){pos=m[1].toUpperCase(); s=s.slice(0,m.index); continue;}
+    m=s.match(/[\s,]+#?(\d{1,3})[\s,]*$/);
+    if(!num&&m){num=m[1]; s=s.slice(0,m.index); continue;}
+  }
+  s=s.replace(/^[\s,]+|[\s,]+$/g,'');
+  let name;
+  if(s.includes(',')){
+    const i=s.indexOf(','), last=s.slice(0,i).trim(), first=s.slice(i+1).replace(/,/g,' ').trim();
+    name=first?first+' '+last:last;
+  } else name=s;
+  name=name.replace(/\s+/g,' ').trim(); if(!name) return null;
+  return {id:uid(),num,name,pos};
+}
+
+/* ---------- lineups card ---------- */
+function numKey(p){const n=parseInt(p.num,10); return isNaN(n)?Infinity:n;}
+function lineupCard(t){
+  const tm=T(t), L=tm.lineup.filter(e=>e.pid&&pl(e.pid));
+  const bats=L.filter(e=>e.bat), nonbat=L.filter(e=>!e.bat);
+  const inL=new Set(L.map(e=>e.pid)), used=new Set(L.flatMap(e=>e.prev||[]));
+  const res=tm.roster.filter(p=>!inL.has(p.id)).sort((a,b)=>numKey(a)-numKey(b)||a.name.localeCompare(b.name));
+  const row=(o,p,pos,extra)=>`<tr><td class="o">${o}</td><td class="n">${esc(p.num)}</td><td class="nm">${esc(p.name)}${extra||''}</td><td class="ps">${esc(pos||'')}</td></tr>`;
+  const startRows=bats.map((e,i)=>row(i+1,pl(e.pid),e.pos)).join('')
+    + nonbat.map((e,i)=>`${i===0?'<tr class="sep"><td colspan="4" style="padding:0"></td></tr>':''}${row('',pl(e.pid),e.pos)}`).join('');
+  const resRows=res.map(p=>`<tr><td class="o"></td><td class="n">${esc(p.num)}</td><td class="nm">${esc(p.name)}${used.has(p.id)?'<span class="tag">out of game</span>':''}</td><td class="ps">${esc(p.pos||'')}</td></tr>`).join('');
+  const staff=staffOf(tm).filter(c=>(c.name||'').trim());
+  const coachRows=staff.map(c=>`<tr><td class="o"></td><td class="n"></td><td class="nm">${esc(c.name)}</td><td class="ro">${esc(c.role||'Coach')}</td></tr>`).join('');
+  return `<section class="lcard" style="--tc:${esc(tm.color)}">
+    <header><h2>${esc(tm.name)}</h2><span>${t===0?'Visitors':'Home'}</span></header>
+    <div class="lsec">
+      <h3>Starters</h3>
+      ${startRows?`<table class="ltab"><tbody>${startRows}</tbody></table>`:'<p class="muted">No lineup set yet.</p>'}
+      <h3>Reserves</h3>
+      ${resRows?`<table class="ltab res"><tbody>${resRows}</tbody></table>`:'<p class="muted" style="margin:4px 0">No reserves.</p>'}
+      <h3>Coaching staff</h3>
+      ${coachRows?`<table class="ltab res"><tbody>${coachRows}</tbody></table>`:'<p class="muted" style="margin:4px 0">No coaches entered. Add them in Setup or the Teams tab.</p>'}
+    </div>
+  </section>`;
+}
+function renderLineups(){
+  const umps=(S.umps||[]).filter(u=>(u.name||'').trim());
+  const umpCard=`<section class="lcard lumps" style="--tc:var(--board)">
+    <header><h2>Umpires</h2></header>
+    <div class="lsec">${umps.length?`<div class="ugrid">${umps.map(u=>`<div><div class="ur">${esc(u.role||'Umpire')}</div><div class="un">${esc(u.name)}</div></div>`).join('')}</div>`:'<p class="muted" style="margin:10px 0 4px">No umpires entered. Add them at the top of the Script tab.</p>'}</div>
+  </section>`;
+  return `<div class="lcards">${lineupCard(0)}${lineupCard(1)}</div>
+  <div style="margin-top:16px">${umpCard}</div>
+  <div class="row noprint" style="margin-top:12px"><button class="btn" data-a="printlu">Print lineups</button><span class="hint" style="margin:0">Shows the lineups in the current game, including substitutions. Edit them in Setup.</span></div>`;
+}
+
+/* ---------- scripts ---------- */
+function newSeg(title){return {id:uid(),type:'text',title:title||'',graphic:'',text:''};}
+function defaultScript(){
+  const T_=(t)=>({id:uid(),type:t,title:'',graphic:'',text:''});
+  return {lists:{pre:[newSeg('Welcome'),newSeg('Pre-visitors'),T_('lineup0'),T_('staff0'),newSeg('Pre-home'),T_('lineup1'),T_('staff1'),T_('umps'),newSeg('National anthem'),newSeg('Pregame outro')],post:[newSeg('Postgame')]}};
+}
+function saveScript(){try{localStorage.setItem(SCRIPT_KEY,JSON.stringify(SCRIPT));}catch(e){}}
+function listOf(k){return SCRIPT.lists[k]||(SCRIPT.lists[k]=[]);}
+function staffOf(tm){return tm.staff||(tm.staff=[]);}
+function segHasContent(it){return it.type!=='text'||!!((it.text||'').trim()||(it.graphic||'').trim());}
+function halfKeys(){
+  let n=Math.max(S.settings.innings,S.g.inning||1);
+  Object.keys(SCRIPT.lists).forEach(k=>{const m=k.match(/^[TB](\d+)$/); if(m&&SCRIPT.lists[k].some(segHasContent)) n=Math.max(n,+m[1]);});
+  const out=[]; for(let i=1;i<=n;i++) out.push('T'+i,'B'+i);
+  let added=false; out.forEach(k=>{if(!SCRIPT.lists[k]){SCRIPT.lists[k]=[newSeg()]; added=true;}}); if(added) saveScript();
+  return out;
+}
+function scriptSeq(){return ['pre',...halfKeys(),'post'];}
+function keyLabel(k){ if(k==='pre') return 'Pregame'; if(k==='post') return 'Postgame'; const m=k.match(/^([TB])(\d+)$/); return m?(m[1]==='T'?'Top ':'Bottom ')+ORD(+m[2]):k; }
+function keyTeam(k){const m=k.match(/^([TB])/); return m?T(m[1]==='T'?0:1):null;}
+function findSeg(id){for(const k of Object.keys(SCRIPT.lists)){const list=SCRIPT.lists[k], i=list.findIndex(x=>x.id===id); if(i>=0) return {key:k,list,i,item:list[i]};} return null;}
+function autoScriptKey(){
+  const g=S.g; if(!g.started) return 'pre';
+  if(g.showSummary&&g.lastHalf) return (g.lastHalf.half?'B':'T')+g.lastHalf.inning;
+  if(g.final) return 'post';
+  if(g.inning===1&&g.half===0&&!g.log.length&&!HIST.length) return 'pre';
+  return (g.half?'B':'T')+g.inning;
+}
+function curScriptKey(){const ak=autoScriptKey(); return (SPEEK&&SPEEK.auto===ak)?SPEEK.key:ak;}
+function plural(n,one,many){return n+' '+(n===1?one:many);}
+function halfLine(L){return L?`${plural(L.r,'run','runs')}, ${plural(L.h,'hit','hits')}, ${plural(L.e,'error','errors')}, ${L.lob} left on base`:'';}
+function inBreak(){
+  const g=S.g; if(!g.lastHalf) return false; if(g.final) return true;
+  return !g.log.some(l=>l.inning===g.inning&&l.half===g.half&&l.kind!=='sum') && g.outs===0 && g.balls===0 && g.strikes===0;
+}
+function breakBox(){
+  const L=S.g.lastHalf; if(!L) return '';
+  return `<div class="breakbox"><div class="bt">${esc(T(L.team).name)}, end of the ${halfLabel(L.half,L.inning).toLowerCase()}</div>
+    <div class="sumgrid"><div><b>${L.r}</b><span>R</span></div><div><b>${L.h}</b><span>H</span></div><div><b>${L.e}</b><span>E</span></div><div><b>${L.lob}</b><span>LOB</span></div></div>
+    <div class="say">${esc(halfLine(L))}.</div></div>`;
+}
+function headCoach(t){const st=staffOf(T(t)); const c=st.find(x=>/head/i.test(x.role||''))||st[0]; return c?c.name:'';}
+function fillTokens(str){
+  const map={visitors:T(0).name,home:T(1).name,visitors_short:T(0).short||T(0).name,home_short:T(1).short||T(1).name,
+    visitors_coach:headCoach(0),home_coach:headCoach(1),visitors_score:total(0),home_score:total(1),inning:ORD(S.g.inning||1)};
+  const L=S.g.lastHalf; if(L) Object.assign(map,{last_team:T(L.team).name,last_half:halfLabel(L.half,L.inning).toLowerCase(),last_r:L.r,last_h:L.h,last_e:L.e,last_lob:L.lob,last_line:halfLine(L)});
+  return String(str||'').replace(/\{(\w+)\}/g,(m,k)=>k in map?map[k]:m);
+}
+function autoTitle(type){const t=type.endsWith('0')?0:1;
+  if(type.startsWith('lineup')) return T(t).name+' starting lineup';
+  if(type.startsWith('staff')) return T(t).name+' coaching staff';
+  return 'Umpires';}
+function autoLines(type){
+  if(type.startsWith('lineup')){const t=+type.slice(-1), out=[], extra=[]; let n=0;
+    T(t).lineup.forEach(e=>{ if(!e.pid) return; const p=pl(e.pid); if(!p) return;
+      const who=(p.num!==''&&p.num!=null?'number '+p.num+', ':'')+p.name;
+      if(e.bat){n++; out.push(`Batting ${ORDW[n-1]||ORD(n)}, playing ${POS_NAME[e.pos]||e.pos}, ${who}.`);}
+      else extra.push(e.pos==='P'?`And on the mound, ${who}.`:`And playing ${POS_NAME[e.pos]||e.pos}, ${who}.`);});
+    return out.concat(extra);}
+  if(type.startsWith('staff')){const t=+type.slice(-1); return staffOf(T(t)).filter(c=>c.name.trim()).map(c=>`${c.role||'Coach'}, ${c.name}.`);}
+  return S.umps.filter(u=>u.name.trim()).map(u=>{const r=(u.role||'').trim();
+    return /home|plate/i.test(r)?`Behind the plate, ${u.name}.`:r?`At ${r.toLowerCase()}, ${u.name}.`:`Umpire ${u.name}.`;});
+}
+function autoEmpty(type){return type.startsWith('lineup')?'No lineup set for this team yet.':type.startsWith('staff')?'No coaches entered for this team yet.':'No umpires entered yet.';}
+
+function scriptPanel(){
+  const ak=autoScriptKey(), k=curScriptKey(), seq=scriptSeq(), i=seq.indexOf(k), read=S.g.scriptRead||{};
+  const items=(SCRIPT.lists[k]||[]).filter(segHasContent);
+  const team=keyTeam(k);
+  const body=items.map(it=>{
+    const auto=it.type!=='text', ttl=auto?autoTitle(it.type):(it.title||'');
+    const lines=auto?autoLines(it.type):[];
+    return `<div class="sread ${read[it.id]?'done':''}" data-a="sread" data-id="${it.id}" role="button" tabindex="0" aria-pressed="${!!read[it.id]}">
+      ${(it.graphic||'').trim()?`<div class="gfx"><span>Graphic</span>${esc(fillTokens(it.graphic))}</div>`:''}
+      ${ttl?`<div class="stt">${esc(ttl)}</div>`:''}
+      ${(it.text||'').trim()?`<div class="stx">${esc(fillTokens(it.text))}</div>`:''}
+      ${auto?(lines.length?`<${it.type.startsWith('lineup')?'ol':'ul'} class="autol" style="list-style:none;padding-left:0">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</${it.type.startsWith('lineup')?'ol':'ul'}>`:`<div class="muted">${autoEmpty(it.type)}</div>`):''}
+    </div>`;}).join('');
+  return `<div class="panel spanel">
+    <div class="shd">
+      <button class="icon" data-a="peek" data-dir="-1" aria-label="Previous script section" ${i<=0?'disabled':''}>‹</button>
+      <div style="flex:1;min-width:0"><div class="lbl">${k===ak?'Script, up now':'Looking ahead'}${team?', '+esc(team.name)+' batting':''}</div><b>${keyLabel(k)}</b></div>
+      <button class="icon" data-a="peek" data-dir="1" aria-label="Next script section" ${i>=seq.length-1?'disabled':''}>›</button>
+    </div>
+    <div class="row" style="margin:6px 0 0;gap:6px">${k!==ak?`<button class="btn" data-a="peekreset">Back to ${keyLabel(ak)}</button>`:''}<button class="btn ghost" data-a="tab" data-v="script">Edit script</button>${Object.keys(read).length?'<button class="btn ghost" data-a="sresetread">Unmark all</button>':''}</div>
+    ${k===ak&&!S.g.showSummary&&inBreak()?breakBox():''}
+    <div class="sbody">${body||`<p class="muted" style="margin:0">Nothing scripted for ${keyLabel(k).toLowerCase()}.</p>`}</div>
+    ${items.length?'<p class="hint" style="margin-top:6px">Tap a segment to mark it read.</p>':''}
+  </div>`;
+}
+
+function segCard(it,key,moveOpts){
+  const auto=it.type!=='text';
+  const lines=auto?autoLines(it.type):[];
+  return `<div class="sitem ${auto?'auto':''}" data-di="${it.id}" data-dlabel="${esc(auto?autoTitle(it.type):(it.title||'Segment'))}">
+    <div class="sihead">
+      <span class="dh" title="Drag to move" aria-hidden="true">⠿</span>
+      ${auto?`<span class="ttl">${esc(autoTitle(it.type))}</span>`:`<input type="text" class="ttl" data-f="stitle" data-id="${it.id}" value="${esc(it.title)}" placeholder="Segment name (optional)" aria-label="Segment name">`}
+      <select class="mv" data-f="smove" data-id="${it.id}" aria-label="Move to another section"><option value="">Move to…</option>${moveOpts.replace(`value="${key}"`,`value="${key}" disabled`)}</select>
+      <button class="icon" data-a="sup" data-id="${it.id}" aria-label="Move up">↑</button>
+      <button class="icon" data-a="sdown" data-id="${it.id}" aria-label="Move down">↓</button>
+      <button class="icon" data-a="sdel" data-id="${it.id}" aria-label="Delete segment">✕</button>
+    </div>
+    <label>Graphic<input type="text" data-f="sgfx" data-id="${it.id}" value="${esc(it.graphic)}" placeholder="Graphic to show, like Lower third: lineup"></label>
+    <label>${auto?'Lead-in line (optional)':'Script'}<textarea data-f="stext" data-id="${it.id}" placeholder="${auto?'Read before the list, like: And now, your starting lineup for {visitors}':'Type what you\'ll read'}">${esc(it.text)}</textarea></label>
+    ${auto?`<div class="autoprev">Fills in from the current game:${lines.length?`<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:' '+autoEmpty(it.type)}</div>`:''}
+  </div>`;
+}
+function listBlock(key,moveOpts){
+  const items=listOf(key);
+  return `<div class="slist" data-dl="${key}" data-dg="script">${items.map(it=>segCard(it,key,moveOpts)).join('')}</div>
+    <div class="row" style="margin-top:6px;gap:6px">
+      <button class="btn" data-a="sadd" data-l="${key}">Add segment</button>
+      <select data-f="saddblk" data-l="${key}" aria-label="Add an auto-filled block"><option value="">Add auto-filled block…</option>${Object.keys(AUTO_TYPES).map(t=>`<option value="${t}">${esc(autoTitle(t))}</option>`).join('')}</select>
+    </div>`;
+}
+function renderScript(){
+  const hk=halfKeys(), allKeys=['pre',...hk,'post'];
+  const moveOpts=allKeys.map(k=>`<option value="${k}">${keyLabel(k)}</option>`).join('');
+  const innings=[]; for(let i=0;i<hk.length;i+=2) innings.push([hk[i],hk[i+1]]);
+  const umps=S.umps.map(u=>`<div class="crow" data-di="${u.id}" data-dlabel="${esc(u.name||'Umpire')}">
+      <span class="dh" title="Drag to reorder" aria-hidden="true">⠿</span>
+      <input type="text" data-f="uname" data-id="${u.id}" value="${esc(u.name)}" placeholder="Name" aria-label="Umpire name">
+      <input type="text" data-f="urole" data-id="${u.id}" value="${esc(u.role)}" placeholder="Position" list="dl-ump" aria-label="Umpire position">
+      <button class="icon" data-a="udel" data-id="${u.id}" aria-label="Remove umpire">✕</button></div>`).join('');
+  return `<div class="setup">
+  <section class="panel">
+    <h2>Umpires</h2>
+    <div data-dl="umps" data-dg="umps">${umps}</div>
+    <div class="row"><button class="btn" data-a="uadd">Add umpire</button></div>
+    <p class="hint">Coaches are entered on each team in the Teams tab or Setup. Lineups, coaches and umpires fill into the auto blocks below from whichever teams are loaded in the game.</p>
+  </section>
+  <section class="panel" style="margin-top:14px" data-dropfor="pre">
+    <h2>Pregame</h2>
+    <p class="hint tokens" style="margin:0 0 10px">Drag ⠿ to reorder or to move a segment into a half inning. Type these in any script or graphic and they fill in for the game: <code>{visitors}</code> <code>{home}</code> <code>{visitors_short}</code> <code>{home_short}</code> <code>{visitors_coach}</code> <code>{home_coach}</code> <code>{visitors_score}</code> <code>{home_score}</code> <code>{inning}</code><br>For the half that just ended: <code>{last_line}</code> (reads like "1 run, 2 hits, 0 errors, 3 left on base"), or each part alone: <code>{last_team}</code> <code>{last_half}</code> <code>{last_r}</code> <code>{last_h}</code> <code>{last_e}</code> <code>{last_lob}</code></p>
+    ${listBlock('pre',moveOpts)}
+    <div class="row" style="margin-top:4px"><button class="btn ghost danger" data-a="sdefaults">Restore default pregame</button></div>
+  </section>
+  <section class="panel" style="margin-top:14px">
+    <h2>Half innings</h2>
+    <p class="hint" style="margin:0 0 10px">The Game tab shows the section for the half that's up next, so you can read straight from it.</p>
+    ${innings.map(([a,b])=>`<div class="hgrid" style="margin-bottom:14px">
+      <div data-dropfor="${a}"><h3>${keyLabel(a)}<small>${esc(T(0).name)} bat</small></h3>${listBlock(a,moveOpts)}</div>
+      <div data-dropfor="${b}"><h3>${keyLabel(b)}<small>${esc(T(1).name)} bat</small></h3>${listBlock(b,moveOpts)}</div></div>`).join('')}
+  </section>
+  <section class="panel" style="margin-top:14px" data-dropfor="post">
+    <h2>Postgame</h2>
+    ${listBlock('post',moveOpts)}
+  </section>
+  </div>`;
+}
+
+/* ---------- drag to reorder (mouse, pen and touch) ---------- */
+function dragList(group,dl){
+  if(group==='script') return listOf(dl);
+  if(group==='umps') return S.umps;
+  if(group.startsWith('staff')) return staffOf(TK(dl));
+  return null;
+}
+function dragPersist(group,dl){ if(group==='script') saveScript(); else if(group.startsWith('staff')) commit(dl); else save(); }
+document.addEventListener('pointerdown',e=>{
+  const h=e.target.closest&&e.target.closest('.dh'); if(!h||e.button>0) return;
+  const card=h.closest('[data-di]'), list=card&&card.closest('[data-dl]'); if(!list) return;
+  e.preventDefault();
+  const ghost=document.createElement('div'); ghost.className='dragghost'; ghost.textContent=card.dataset.dlabel||'Moving';
+  document.body.appendChild(ghost); document.body.classList.add('dragmode');
+  const ph=document.createElement('div'); ph.className='dropline';
+  card.classList.add('dragging');
+  DRAG={id:card.dataset.di,group:list.dataset.dg,from:list.dataset.dl,card,ghost,ph,to:null,idx:0,over:null};
+  moveDrag(e.clientX,e.clientY); requestAnimationFrame(dragTick);
+});
+function moveDrag(x,y){
+  const d=DRAG; if(!d) return;
+  d.ghost.style.left=(x+14)+'px'; d.ghost.style.top=(y-14)+'px';
+  const el=document.elementFromPoint(x,y);
+  let list=el&&el.closest&&el.closest('[data-dl]');
+  if(!list&&el&&el.closest){const area=el.closest('[data-dropfor]'); if(area) list=area.querySelector(`[data-dl="${area.dataset.dropfor}"]`);}
+  if(d.over&&d.over!==list) d.over.classList.remove('over');
+  if(!list||list.dataset.dg!==d.group){ if(d.ph.parentNode) d.ph.remove(); d.to=null; d.over=null; }
+  else {
+    if(list.classList.contains('slist')) list.classList.add('over'); d.over=list;
+    const cards=[...list.querySelectorAll(':scope > [data-di]')].filter(c=>c!==d.card);
+    let before=null; for(const c of cards){const r=c.getBoundingClientRect(); if(y<r.top+r.height/2){before=c;break;}}
+    if(before) list.insertBefore(d.ph,before); else list.appendChild(d.ph);
+    d.to=list.dataset.dl; d.idx=before?cards.indexOf(before):cards.length;
+  }
+  d.x=x; d.y=y;
+}
+function dragTick(){
+  const d=DRAG; if(!d) return;
+  const edge=90, h=window.innerHeight; let dy=0;
+  if(d.y<edge) dy=-Math.ceil((edge-d.y)/6); else if(d.y>h-edge) dy=Math.ceil((d.y-(h-edge))/6);
+  if(dy){window.scrollBy(0,dy); moveDrag(d.x,d.y);}
+  requestAnimationFrame(dragTick);
+}
+function endDrag(apply){
+  const d=DRAG; if(!d) return; DRAG=null;
+  d.ghost.remove(); d.ph.remove(); d.card.classList.remove('dragging'); if(d.over) d.over.classList.remove('over');
+  document.body.classList.remove('dragmode');
+  if(!apply||d.to==null) return;
+  const src=dragList(d.group,d.from), dst=dragList(d.group,d.to); if(!src||!dst) return;
+  const i=src.findIndex(x=>x.id===d.id); if(i<0) return;
+  const [item]=src.splice(i,1); dst.splice(Math.min(d.idx,dst.length),0,item);
+  dragPersist(d.group,d.to); if(d.from!==d.to) dragPersist(d.group,d.from);
+  render();
+  if(d.group==='script'&&d.from!==d.to) toast('Moved to '+keyLabel(d.to)+'.');
+}
+document.addEventListener('pointermove',e=>{ if(DRAG){e.preventDefault(); moveDrag(e.clientX,e.clientY);} },{passive:false});
+document.addEventListener('pointerup',()=>endDrag(true));
+document.addEventListener('pointercancel',()=>endDrag(false));
+document.addEventListener('keydown',e=>{ if(DRAG&&e.key==='Escape') endDrag(false); },true);
+
+/* ---------- runner menu ---------- */
+function closeMenu(){const m=document.querySelector('.menu'); if(m) m.remove();}
+function openMenu(kind,base,el){
+  closeMenu(); if(S.g.final){toast('The game is final. Use Undo to keep scoring.');return;}
+  const wrap=document.getElementById('field'); if(!wrap) return;
+  const g=S.g; let h='';
+  if(kind==='runner'){
+    const pid=g.bases[base]; const nextOpen=base===2||!g.bases[base+1]; const backOpen=base>0&&!g.bases[base-1];
+    const crOf=crFor(pid);
+    h=`<h4>${esc(label(pid))} on ${BASE_NAME[base]}</h4>${crOf?`<div class="sub" style="margin-top:-4px">Courtesy runner for ${esc(label(crOf))}</div>`:''}
+      <button data-a="rm" data-op="adv" data-base="${base}" ${nextOpen?'':'disabled'}>${base===2?'Scores':'Move up to '+BASE_NAME[base+1]}</button>
+      <button data-a="rm" data-op="sb" data-base="${base}" ${nextOpen?'':'disabled'}>${base===2?'Steals home':'Steals '+BASE_NAME[base+1]}</button>
+      <button data-a="rm" data-op="eadv" data-base="${base}" ${nextOpen?'':'disabled'}>${base===2?'Scores on error':'Takes '+BASE_NAME[base+1]+' on error'}</button>
+      ${base<2?`<button data-a="rm" data-op="escore" data-base="${base}">Scores on error</button>`:''}
+      <button data-a="rm" data-op="back" data-base="${base}" ${backOpen?'':'disabled'}>${base>0?'Send back to '+BASE_NAME[base-1]:'Send back (already at first)'}</button>
+      ${base<2?`<button data-a="rm" data-op="score" data-base="${base}">Scores from ${BASE_NAME[base]}</button>`:''}
+      <button data-a="submenu" data-k="cr" data-base="${base}">Courtesy runner…</button>
+      <button data-a="submenu" data-k="pr" data-base="${base}">Pinch runner (substitution)…</button>
+      ${crOf?`<button data-a="crset" data-base="${base}" data-pid="${crOf}">Put ${esc(label(crOf,true))} back on base</button>`:''}
+      <button class="warn" data-a="rm" data-op="out" data-base="${base}">Out on the bases</button>
+      <button data-a="rm" data-op="remove" data-base="${base}">Take off base, no out</button>
+      <button data-a="closemenu">Cancel</button>`;
+  } else if(kind==='cr'||kind==='pr'){
+    const pid=g.bases[base], orig=crFor(pid)||pid, t=bt();
+    const bench=benchFor(t), others=kind==='cr'?lineupOthers(t,orig):[];
+    const prevOut=new Set(T(t).lineup.flatMap(e=>e.prev||[]));
+    const btn=(p)=>`<button data-a="${kind==='cr'?'crset':'prset'}" data-base="${base}" data-pid="${p.id}">${esc(label(p.id))}${prevOut.has(p.id)?' <span class="muted">(subbed out earlier)</span>':''}</button>`;
+    h=`<h4>${kind==='cr'?'Courtesy runner':'Pinch runner'} for ${esc(label(orig,true))}</h4>
+      <div class="sub" style="margin-top:-4px">${kind==='cr'?'Runs for this trip on the bases only. The lineup does not change.':'Full substitution. Takes over this lineup spot for the rest of the game.'}</div>`;
+    h+=bench.length?`<div class="sub">Bench</div>`+bench.map(btn).join(''):`<div class="sub">No bench players left on the ${esc(T(t).name)} roster.</div>`;
+    if(others.length) h+=`<div class="sub">In the lineup</div>`+others.map(btn).join('');
+    h+=`<button data-a="backmenu" data-base="${base}">Back</button><button data-a="closemenu">Cancel</button>`;
+  } else {
+    const onBase=new Set(g.bases.filter(Boolean));
+    const scorers=[...new Set(g.cur.scorers.map(s=>s.pid))];
+    const list=batters(bt()).filter(e=>!onBase.has(e.pid));
+    h=`<h4>Put a runner on ${BASE_NAME[base]}</h4>`;
+    if(scorers.length) h+=`<div class="sub">Scored this half. Choosing one takes the run back.</div>`+scorers.map(pid=>`<button data-a="place" data-base="${base}" data-pid="${pid}" data-back="1">${esc(label(pid))}</button>`).join('');
+    h+=`<div class="sub">${esc(T(bt()).name)} batters</div>`+list.map(e=>`<button data-a="place" data-base="${base}" data-pid="${e.pid}">${esc(label(e.pid))}</button>`).join('');
+    h+=`<button data-a="closemenu">Cancel</button>`;
+  }
+  const m=document.createElement('div'); m.className='menu'; m.setAttribute('role','menu'); m.innerHTML=h; wrap.appendChild(m);
+  const r=el.getBoundingClientRect(), w=wrap.getBoundingClientRect();
+  let x=r.left-w.left+r.width/2-m.offsetWidth/2, y=r.top-w.top+r.height+6;
+  x=Math.max(6,Math.min(x,w.width-m.offsetWidth-6));
+  if(y+m.offsetHeight>w.height-6) y=Math.max(6,r.top-w.top-m.offsetHeight-6);
+  m.style.left=x+'px'; m.style.top=y+'px';
+  const first=m.querySelector('button:not(:disabled)'); if(first) first.focus();
+}
+
+/* ---------- handlers ---------- */
+const H={
+  tab:el=>{S.view=el.dataset.v; save(); render();},
+  activate:async()=>{const inp=document.getElementById('licinput'); try{const d=await activateKey(inp?inp.value:''); toast('Key accepted. Thanks, '+d.email+'.'); render();}catch(e){toast(e.message||'Could not activate that key.');}},
+  recheck:async()=>{try{await refreshLic(true); toast('License confirmed.'); render();}catch(e){toast(e.message||'Could not check the license.');}},
+  deact:el=>confirmClick(el,()=>{LIC={key:'',data:null,checkedAt:0,revoked:[]}; saveLic(); render(); toast('Key removed from this computer.');}),
+  ball:()=>pitch('ball'), strike:()=>pitch('strike'), foul:()=>pitch('foul'),
+  res:el=>result(el.dataset.c),
+  adv:el=>allAdvance(el.dataset.k),
+  err:()=>{if(!guard())return; act(()=>{S.g.errors[ft()]++; S.g.cur.e++; log('Error charged to '+T(ft()).name);});},
+  addout:()=>{if(!guard())return; act(()=>{S.g.outs++; log('Out recorded'); if(S.g.outs>=3) endHalf();});},
+  undo:()=>undo(),
+  runner:el=>openMenu('runner',+el.dataset.base,el),
+  base:el=>openMenu('empty',+el.dataset.base,el),
+  rm:el=>runnerAction(+el.dataset.base,el.dataset.op),
+  place:el=>placeRunner(+el.dataset.base,el.dataset.pid,el.dataset.back==='1'),
+  closemenu:()=>closeMenu(),
+  printlu:()=>{if(!isPaid()){toast('Printing lineups is part of the full version.'); return;} window.print();},
+  submenu:el=>{const b=+el.dataset.base, a=document.querySelector(`.runner[data-base="${b}"]`); if(a) openMenu(el.dataset.k,b,a);},
+  backmenu:el=>{const b=+el.dataset.base, a=document.querySelector(`.runner[data-base="${b}"]`); if(a) openMenu('runner',b,a);},
+  crset:el=>courtesyRun(+el.dataset.base,el.dataset.pid),
+  prset:el=>pinchRun(+el.dataset.base,el.dataset.pid),
+  dismiss:()=>{S.g.showSummary=false; save(); render();},
+  batnext:()=>{if(!guard())return; act(()=>{S.g.batIdx[bt()]++; S.g.balls=0; S.g.strikes=0; log('Batting order moved ahead to '+label(batterAt(bt()).pid,true));});},
+  batprev:()=>{if(!guard())return; act(()=>{const n=batters(bt()).length; S.g.batIdx[bt()]=(S.g.batIdx[bt()]-1+n)%n; S.g.balls=0; S.g.strikes=0; log('Batting order moved back to '+label(batterAt(bt()).pid,true));});},
+  endgame:el=>confirmClick(el,()=>act(()=>{const g=S.g; ensureCell(); g.final=true; log(`Game ended. Final: ${T(0).short} ${total(0)}, ${T(1).short} ${total(1)}`,'sum');})),
+  start:()=>{
+    if(!S.g.started){
+      for(const t of [0,1]){ if(!batters(t).length){toast(T(t).name+' needs at least one batter in the lineup.');return;} }
+      S.g.started=true; ensureCell(); HIST=[];
+    }
+    S.view='game'; save(); render(); window.scrollTo(0,0);
+  },
+  newgame:el=>confirmClick(el,()=>{S.g=newGame(); HIST=[]; S.view='setup'; save(); render(); toast('New game ready. Teams kept.');}),
+  wipe:el=>confirmClick(el,()=>{S=defaultState(); HIST=[]; BULK['0']=BULK['1']=''; save(); render(); toast('This game cleared. Your Teams tab is untouched.');}),
+  swap:()=>{S.teams.reverse(); [BULK['0'],BULK['1']]=[BULK['1'],BULK['0']]; save(); render();},
+  addslot:el=>{const t=el.dataset.t; TK(t).lineup.push({pid:'',pos:'DH',bat:true}); commit(t); render();},
+  lup:el=>{const t=el.dataset.t,i=+el.dataset.i,L=TK(t).lineup; if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]]; commit(t); render();}},
+  ldown:el=>{const t=el.dataset.t,i=+el.dataset.i,L=TK(t).lineup; if(i<L.length-1){[L[i+1],L[i]]=[L[i],L[i+1]]; commit(t); render();}},
+  ldel:el=>{const t=el.dataset.t,i=+el.dataset.i; TK(t).lineup.splice(i,1); commit(t); render();},
+  bulkadd:el=>{const t=el.dataset.t; const ps=(BULK[t]||'').split(/\r?\n/).map(parseLine).filter(Boolean);
+    if(!ps.length){toast('Paste at least one player, one per line.');return;}
+    TK(t).roster.push(...ps); BULK[t]=''; commit(t); render(); toast(ps.length+' player'+(ps.length>1?'s':'')+' added to '+TK(t).name+'.');},
+  buildlineup:el=>{const t=el.dataset.t, tm=TK(t), inL=new Set(tm.lineup.map(e=>e.pid));
+    tm.roster.filter(p=>p.pos&&!inL.has(p.id)).forEach(p=>tm.lineup.push({pid:p.id,pos:p.pos,bat:true})); commit(t); render();},
+  rtolineup:el=>{const t=el.dataset.t, tm=TK(t), p=tm.roster.find(x=>x.id===el.dataset.id); if(!p)return;
+    const empty=tm.lineup.find(e=>!e.pid); if(empty){empty.pid=p.id; if(p.pos) empty.pos=p.pos;} else tm.lineup.push({pid:p.id,pos:p.pos||'DH',bat:true}); commit(t); render();},
+  rdel:el=>{const t=el.dataset.t,id=el.dataset.id, tm=TK(t);
+    if(!isLib(t)&&S.g.started&&S.g.bases.includes(id)){toast('That player is on base. Take them off first.');return;}
+    tm.roster=tm.roster.filter(p=>p.id!==id); tm.lineup=tm.lineup.filter(e=>e.pid!==id); commit(t); render();},
+  libsave:el=>{const t=el.dataset.t, tm=TK(t), a=LIB; if(!isPaid()&&!a.some(x=>x.name.trim().toLowerCase()===tm.name.trim().toLowerCase())&&a.length>=FREE_TEAMS){toast('The free version holds one saved team. Activate a key for more.'); return;} const i=a.findIndex(x=>x.name.trim().toLowerCase()===tm.name.trim().toLowerCase());
+    const c=cloneTeam(tm); const rec={id:i>=0?a[i].id:uid(),...c};
+    if(i>=0) a[i]=rec; else a.push(rec); if(setLib(a)) {toast(tm.name+(i>=0?' updated':' added')+' in the Teams tab.'); render();} else toast('Could not save. Browser storage is unavailable.');},
+  libload:el=>{const t=el.dataset.t, sel=document.querySelector(`select[data-f="libsel"][data-t="${t}"]`); const rec=LIB.find(x=>x.id===(sel&&sel.value));
+    if(!rec){toast('Choose a team first.');return;}
+    if(S.g.started&&!S.g.final){toast('A game is in progress. Loading a team would replace its roster mid-game.');return;}
+    if(S.g.started){S.g=newGame(); HIST=[];}
+    S.teams[+t]=cloneTeam(rec); BULK[t]=''; save(); render(); toast(rec.name+' loaded.');},
+  libuse:el=>{const rec=TK(el.dataset.t), slot=el.dataset.slot;
+    if(S.g.started&&!S.g.final){toast('A game is in progress. Finish it first, or line this team up in Up next.');return;}
+    if(S.g.started){S.g=newGame(); HIST=[];}
+    S.teams[+slot]=cloneTeam(rec); BULK[slot]=''; save(); render(); toast(rec.name+' is now the '+(slot==='0'?'visitors':'home team')+' in the game setup.');},
+  libremove:el=>{const id=el.dataset.t.slice(2), rec=LIB.find(x=>x.id===id); if(!rec) return;
+    confirmClick(el,()=>{setLib(LIB.filter(x=>x.id!==id)); Q.forEach(q=>{if(q.vis===id) q.vis=''; if(q.home===id) q.home='';}); setQ(); TEAMTAB='next'; save(); render(); toast(rec.name+' deleted.');});},
+  libnew:()=>{if(!isPaid()&&LIB.length>=FREE_TEAMS){toast('The free version holds one saved team. Activate a key for more.'); return;} const rec={id:uid(),name:'New team '+(LIB.length+1),short:'',color:SWATCHES[LIB.length%SWATCHES.length],roster:[],lineup:[],staff:[]};
+    LIB.push(rec); setLib(LIB); TEAMTAB=rec.id; S.teamTab=rec.id; save(); render();
+    const inp=document.querySelector(`input[data-f="tname"][data-t="L:${rec.id}"]`); if(inp){inp.focus(); inp.select();}},
+  ttab:el=>{TEAMTAB=el.dataset.id; S.teamTab=TEAMTAB; save(); render(); window.scrollTo(0,0);},
+  cadd:el=>{const t=el.dataset.t, st=staffOf(TK(t)); st.push({id:uid(),name:'',role:st.length?'Assistant coach':'Head coach'}); commit(t); render();},
+  cdel:el=>{const t=el.dataset.t; TK(t).staff=staffOf(TK(t)).filter(c=>c.id!==el.dataset.id); commit(t); render();},
+  uadd:()=>{const roles=['Home plate','First base','Second base','Third base']; S.umps.push({id:uid(),name:'',role:roles[S.umps.length]||''}); save(); render();},
+  udel:el=>{S.umps=S.umps.filter(u=>u.id!==el.dataset.id); save(); render();},
+  sadd:el=>{listOf(el.dataset.l).push(newSeg()); saveScript(); render();},
+  sup:el=>{const f=findSeg(el.dataset.id); if(f&&f.i>0){[f.list[f.i-1],f.list[f.i]]=[f.list[f.i],f.list[f.i-1]]; saveScript(); render();}},
+  sdown:el=>{const f=findSeg(el.dataset.id); if(f&&f.i<f.list.length-1){[f.list[f.i+1],f.list[f.i]]=[f.list[f.i],f.list[f.i+1]]; saveScript(); render();}},
+  sdel:el=>{const f=findSeg(el.dataset.id); if(!f) return; const go=()=>{f.list.splice(f.i,1); saveScript(); render();};
+    if((f.item.text||'').trim()||(f.item.graphic||'').trim()) confirmClick(el,go); else go();},
+  peek:el=>{const seq=scriptSeq(), ak=autoScriptKey(), cur=curScriptKey(), i=seq.indexOf(cur), n=seq[i+(+el.dataset.dir)]; if(n){SPEEK={auto:ak,key:n}; render();}},
+  peekreset:()=>{SPEEK=null; render();},
+  sread:el=>{const r=S.g.scriptRead||(S.g.scriptRead={}); const id=el.dataset.id; if(r[id]) delete r[id]; else r[id]=1; save(); render();},
+  sresetread:()=>{S.g.scriptRead={}; save(); render();},
+  sdefaults:el=>confirmClick(el,()=>{SCRIPT.lists.pre=defaultScript().lists.pre; saveScript(); render(); toast('Pregame order restored. Your half-inning scripts were kept.');}),
+  qadd:()=>{if(!isPaid()&&Q.length>=FREE_MATCHUPS){toast('The free version holds one game in Up next. Activate a key for more.'); return;} Q.push({id:uid(),label:'',vis:'',home:''}); setQ(); render();},
+  qdel:el=>{Q=Q.filter(q=>q.id!==el.dataset.id); setQ(); render();},
+  qup:el=>{const i=Q.findIndex(q=>q.id===el.dataset.id); if(i>0){[Q[i-1],Q[i]]=[Q[i],Q[i-1]]; setQ(); render();}},
+  qdown:el=>{const i=Q.findIndex(q=>q.id===el.dataset.id); if(i>=0&&i<Q.length-1){[Q[i+1],Q[i]]=[Q[i],Q[i+1]]; setQ(); render();}},
+  qload:el=>{const q=Q.find(x=>x.id===el.dataset.id); if(!q) return;
+    const v=LIB.find(x=>x.id===q.vis), h=LIB.find(x=>x.id===q.home);
+    if(!v||!h){toast('Choose both teams for this game first.'); S.view='teams'; TEAMTAB='next'; render(); return;}
+    if(teamReady(v)||teamReady(h)){toast((teamReady(v)?v.name:h.name)+' has no batting order yet.'); return;}
+    if(S.g.started&&!S.g.final) confirmClick(el,()=>loadMatch(q)); else loadMatch(q);}
+};
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');
+  if(!e.target.closest('.menu')&&!(el&&(el.dataset.a==='runner'||el.dataset.a==='base'))) closeMenu();
+  if(!el) return;
+  if(el.disabled) return;
+  if(el.dataset.a==='dismiss'&&el.classList.contains('overlay')&&e.target!==el) return;
+  const fn=H[el.dataset.a]; if(fn) fn(el,e);
+});
+document.addEventListener('keydown',e=>{
+  const tgt=e.target;
+  if((e.key==='Enter'||e.key===' ')&&tgt.matches&&tgt.matches('g[data-a],div[data-a]')){e.preventDefault(); H[tgt.dataset.a](tgt); return;}
+  if(e.key==='Escape'){closeMenu(); if(S.g.showSummary){H.dismiss();} return;}
+  if(tgt.closest&&tgt.closest('input,select,textarea')) return;
+  if(S.view!=='game'||e.altKey||e.metaKey) return;
+  if(e.ctrlKey){ if(e.key.toLowerCase()==='z'){e.preventDefault(); undo();} return; }
+  const k=e.key.toLowerCase();
+  if(S.g.showSummary&&k==='enter'){H.dismiss(); return;}
+  const map={b:()=>pitch('ball'),s:()=>pitch('strike'),f:()=>pitch('foul'),'1':()=>result('1B'),'2':()=>result('2B'),'3':()=>result('3B'),'4':()=>result('HR'),w:()=>result('BB'),e:()=>result('E'),k:()=>result('K'),g:()=>result('GO'),o:()=>result('FO'),l:()=>result('LO'),p:()=>result('PO'),d:()=>result('DP'),z:()=>undo()};
+  if(map[k]){e.preventDefault(); if(S.g.showSummary){S.g.showSummary=false;} map[k]();}
+});
+document.addEventListener('input',e=>{
+  const el=e.target, f=el.dataset&&el.dataset.f; if(!f) return; const t=el.dataset.t;
+  if(f==='tname'){TK(t).name=el.value; commit(t);}
+  else if(f==='tshort'){TK(t).short=el.value.toUpperCase(); commit(t);}
+  else if(f==='tcolor'){TK(t).color=el.value; el.closest('.team').style.setProperty('--tc',el.value); commit(t);}
+  else if(f==='bulk'){BULK[t]=el.value;}
+  else if(f==='cname'||f==='crole'){const c=staffOf(TK(t)).find(x=>x.id===el.dataset.id); if(c){c[f==='cname'?'name':'role']=el.value; commit(t);}}
+  else if(f==='uname'||f==='urole'){const u=S.umps.find(x=>x.id===el.dataset.id); if(u){u[f==='uname'?'name':'role']=el.value; save();}}
+  else if(f==='stitle'||f==='sgfx'||f==='stext'){const r=findSeg(el.dataset.id); if(r){r.item[{stitle:'title',sgfx:'graphic',stext:'text'}[f]]=el.value; saveScript();}}
+  else if(f==='qlabel'){const q=Q.find(x=>x.id===el.dataset.id); if(q){q.label=el.value; setQ();}}
+});
+document.addEventListener('change',e=>{
+  const el=e.target, f=el.dataset&&el.dataset.f; if(!f) return; const t=el.dataset.t, i=+el.dataset.i;
+  const tm=t!=null?TK(t):null;
+  const P=()=>tm&&tm.roster.find(p=>p.id===el.dataset.id);
+  switch(f){
+    case 'sport': S.settings.sport=el.value; if(!S.g.started) S.settings.innings=el.value==='softball'?7:9; break;
+    case 'innings': S.settings.innings=Math.max(1,Math.min(20,parseInt(el.value,10)||9)); break;
+    case 'lpid': {const L=tm.lineup; L[i].pid=el.value; const p=tm.roster.find(x=>x.id===el.value); if(p&&p.pos&&(!L[i].pos||L[i].pos==='DH')) L[i].pos=p.pos; break;}
+    case 'lpos': tm.lineup[i].pos=el.value; break;
+    case 'lbat': tm.lineup[i].bat=el.checked; break;
+    case 'rnum': {const p=P(); if(p) p.num=el.value.replace('#','').trim(); break;}
+    case 'rname': {const p=P(); if(p&&el.value.trim()) p.name=el.value.trim(); break;}
+    case 'rpos': {const p=P(); if(p) p.pos=el.value; break;}
+    case 'smove': {const r=findSeg(el.dataset.id); if(r&&el.value&&el.value!==r.key){r.list.splice(r.i,1); listOf(el.value).push(r.item); saveScript(); toast('Moved to '+keyLabel(el.value)+'.');} render(); return;}
+    case 'saddblk': {if(el.value){listOf(el.dataset.l).push(el.value==='text'?newSeg():{id:uid(),type:el.value,title:'',graphic:'',text:''}); saveScript();} render(); return;}
+    case 'qvis': case 'qhome': {const q=Q.find(x=>x.id===el.dataset.id); if(q){q[f==='qvis'?'vis':'home']=el.value; setQ();} render(); return;}
+    case 'qlabel': render(); return;
+    case 'tname': case 'tshort': case 'tcolor': commit(t); render(); return;
+    default: return;
+  }
+  if(t!=null) commit(t); else save();
+  render();
+});
+
+loadLic(); load(); render(); refreshLic().catch(()=>{});
+})();
+</script>
+</body>
+</html>
+
+</body></html>
