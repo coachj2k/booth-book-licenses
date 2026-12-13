@@ -322,6 +322,8 @@ const GRACE_MS=7*24*3600*1000;
 const FREE_TEAMS=1, FREE_MATCHUPS=1;
 const LIC_KEY='boothbook.license.v1';
 const LIC_PREFIX='BB1.';
+const ACTIVATE_URL='https://booth-keys.coachj2k.workers.dev/api/activate';
+function getDeviceId(){try{let id=localStorage.getItem('boothbook.device.v1'); if(!id){id=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)); localStorage.setItem('boothbook.device.v1',id);} return id;}catch(e){return 'no-storage';}}
 let LIC={key:'',data:null,checkedAt:0,revoked:[]};
 const b64uBytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return Uint8Array.from(atob(s),c=>c.charCodeAt(0));};
 function loadLic(){try{const v=JSON.parse(localStorage.getItem(LIC_KEY)||'null'); if(v&&v.key) LIC=v;}catch(e){}}
@@ -350,6 +352,10 @@ async function activateKey(str){
   const revoked=await fetchRevoked();
   if(revoked.includes(d.id)) throw new Error('That key has been revoked.');
   if(d.exp&&Date.now()>d.exp*1000) throw new Error('That key has expired.');
+  let r;
+  try{r=await fetch(ACTIVATE_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:String(str).trim(),deviceId:getDeviceId()})});}catch(e){throw new Error('Connect to the internet to activate a key.');}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||'Could not activate that key.');
   LIC={key:String(str).trim(),data:d,checkedAt:Date.now(),revoked}; saveLic(); return d;
 }
 async function refreshLic(manual){
@@ -681,6 +687,7 @@ function scoreboard(){
   return h+'</div>';
 }
 
+function initLast(n){const parts=String(n).trim().split(/\s+/); while(parts.length>2&&/^(jr|sr|ii|iii|iv|v)\.?$/i.test(parts[parts.length-1])) parts.pop(); if(parts.length<2) return parts[0]||''; return parts[0].charAt(0).toUpperCase()+'. '+parts[parts.length-1];}
 function fieldSVG(){
   const g=S.g, f=ft(), b=bt(), fc=T(f).color, bc=T(b).color;
   let s=`<svg viewBox="0 0 600 560" role="img" aria-label="Baseball diamond showing the defense and runners">`;
@@ -698,7 +705,7 @@ function fieldSVG(){
     const e=fielder(f,pos); if(pos==='SF'&&!e) return;
     const [x,y]=POS_XY[pos]; const ly=LABEL_ABOVE[pos]?-23:31;
     if(e){const p=pl(e.pid);
-      s+=`<g transform="translate(${x},${y})"><circle r="15" fill="${esc(fc)}" stroke="#fff" stroke-width="2"/><text class="fnum" y="5">${esc(p&&p.num!==''?p.num:pos)}</text><text class="flab" y="${ly}">${pos} ${esc(p?shortName(p.name):'')}</text></g>`;
+      s+=`<g transform="translate(${x},${y})"><circle r="15" fill="${esc(fc)}" stroke="#fff" stroke-width="2"/><text class="fnum" y="5">${esc(p&&p.num!==''?p.num:pos)}</text><text class="flab" y="${ly}">${esc(p?initLast(p.name):'')}</text></g>`;
     } else {
       s+=`<g transform="translate(${x},${y})"><circle r="15" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><text class="fnum" y="5">${pos}</text><text class="flab" y="${ly}">Open</text></g>`;
     }
